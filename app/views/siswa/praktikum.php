@@ -6,7 +6,7 @@ $selesai = (int) $p['praktikum_selesai'] === 1;
 $mulaiDi = $selesai ? 1 : max(1, min($total, (int) $p['praktikum_langkah'] + 1));
 $gb = fn($f) => asset('praktikum/p' . $m['nomor'] . '/' . $f);
 ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ' · Praktikum 3 dari 6', 'judul' => $def['judul'] ?? 'Praktikum', 'sub' => $def['sub'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']], 'jejak' => $langkah, 'aktif' => 'praktikum']) ?>
+<?= View::bagian('partials/kepala', ['judul' => $def['judul'] ?? 'Praktikum', 'sub' => $def['sub'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']], 'jejak' => $langkah, 'aktif' => 'praktikum']) ?>
 <div class="isi isi--sempit">
   <section class="card pk-intro">
     <details<?= (int) $p['praktikum_langkah'] === 0 && !$selesai ? ' open' : '' ?>>
@@ -45,7 +45,7 @@ $gb = fn($f) => asset('praktikum/p' . $m['nomor'] . '/' . $f);
           <?php if (!empty($s['gambar']) || (empty($s['kode']) && empty($s['tabel']))): ?>
           <div class="pk-media<?= empty($s['gambar']) ? ' pk-media--kosong' : '' ?><?= count($s['gambar'] ?? []) > 1 ? ' pk-media--banyak' : '' ?>">
             <?php foreach ($s['gambar'] ?? [] as $g): ?><a href="<?= e($gb($g)) ?>" target="_blank" rel="noopener" title="Buka gambar ukuran penuh"><img class="pk-gambar" src="<?= e($gb($g)) ?>" alt="Tangkapan layar untuk langkah <?= (int) $s['no'] ?>: <?= e($s['judul']) ?>" loading="lazy"></a><?php endforeach; ?>
-            <?php if (empty($s['gambar'])): ?><span><?= icon('wrench', 28) ?><br>Langkah ini tanpa gambar. <?= e($def['tanpa_gambar'] ?? 'Kerjakan langsung di Packet Tracer.') ?></span><?php endif; ?>
+            <?php if (empty($s['gambar'])): ?><span><?= icon('wrench', 28) ?><br><?= e($def['tanpa_gambar'] ?? 'Kerjakan langsung di Packet Tracer.') ?></span><?php endif; ?>
           </div>
           <?php endif; ?>
           </div>

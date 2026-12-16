@@ -2,7 +2,7 @@
 $total = count($soal);
 $terjawab = array_intersect_key($p['jawaban_arr'], array_flip(array_column($soal, 'id')));
 $urlJawab = url('/kuis/' . $k['jenis'] . '/jawab'); $urlSelesai = url('/kuis/' . $k['jenis'] . '/selesai'); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Sedang mengerjakan', 'judul' => $k['judul'], 'sub' => 'Pilih satu jawaban tiap soal. Jawabanmu tersimpan otomatis.']) ?>
+<?= View::bagian('partials/kepala', ['judul' => $k['judul']]) ?>
 <div class="isi">
   <form id="kuis" method="post" action="<?= e($urlSelesai) ?>" data-jawab="<?= e($urlJawab) ?>" data-selesai="<?= e($urlSelesai) ?>" data-sisa="<?= (int) $sisa ?>" data-total="<?= (int) $total ?>">
     <?= csrf_field() ?>

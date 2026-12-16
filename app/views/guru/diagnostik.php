@@ -2,7 +2,7 @@
 $sudah = array_values(array_filter($baris, fn($r) => $r['hasil'] !== null));
 $belum = array_values(array_filter($baris, fn($r) => $r['hasil'] === null));
 $hitung = fn(string $k) => count(array_filter($sudah, fn($r) => $r['kategori'] === $k)); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Kuis diagnostik', 'sub' => 'Bekal awal siswa sebelum materi: siapa yang perlu kartu bantuan dan siapa yang siap tantangan. Tidak masuk nilai modul.', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Kuis diagnostik', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <section class="card" style="margin-bottom:22px"><?= View::bagian('partials/pemilih-guru', ['aksi' => '/guru/diagnostik', 'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m]) ?></section>
   <?php if ($kelas && $m && !$def): ?>
@@ -30,6 +30,6 @@ $hitung = fn(string $k) => count(array_filter($sudah, fn($r) => $r['kategori'] =
       </table></div>
     <?php endif; ?>
     <?php if ($belum): ?><section class="card"><h2>Belum mengerjakan (<?= count($belum) ?>)</h2><p class="mini" style="margin:0"><?= e(implode(', ', array_map(fn($r) => $r['siswa']['nama'], $belum))) ?></p></section><?php endif; ?>
-    <?php if (!$baris): ?><section class="card"><p style="margin:0">Belum ada siswa di kelas ini.</p></section><?php endif; ?>
+    <?php if (!$baris): ?><section class="card"><p style="margin:0">Belum ada siswa.</p></section><?php endif; ?>
   <?php endif; ?>
 </div>

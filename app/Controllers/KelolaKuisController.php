@@ -217,10 +217,10 @@ final class KelolaKuisController extends Kontroler
         header('X-Content-Type-Options: nosniff');
         $o = fopen('php://output', 'w');
         fwrite($o, "\xEF\xBB\xBF");
-        fputcsv($o, ['Nama', 'NIS', 'Pretest', 'Post-test', 'N-gain', 'Kategori']);
+        fputcsv($o, ['Nama', 'NIS', 'Pretest', 'Post-test', 'N-gain', 'Kategori'], ',', '"', ''); // PHP 8.4 mewajibkan parameter terakhir ditulis
         foreach ($r['baris'] as $b) {
             fputcsv($o, [$aman($b['nama']), $aman((string) $b['nis']), $b['pre'] ?? '', $b['post'] ?? '',
-                $b['ngain'] !== null ? number_format($b['ngain'], 2, '.', '') : '', $b['ngain'] !== null ? Kuis::kategoriNgain($b['ngain']) : '']);
+                $b['ngain'] !== null ? number_format($b['ngain'], 2, '.', '') : '', $b['ngain'] !== null ? Kuis::kategoriNgain($b['ngain']) : ''], ',', '"', '');
         }
         fclose($o);
         exit;

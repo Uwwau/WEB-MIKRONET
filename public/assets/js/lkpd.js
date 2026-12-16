@@ -5,7 +5,7 @@
   if (!form || form.dataset.terkunci === '1') return;
   var status = document.getElementById('status-simpan');
   var urlSimpan = form.dataset.simpan, urlUnggah = form.dataset.unggah, urlHapus = form.dataset.hapus;
-  var tunda = null, kotor = {}, menyimpan = false;
+  var tunda = null, kotor = {}, menyimpan = false, dikirim = {}, dikumpulkan = false;
 
   function tampil(teks, galat) {
     if (!status) return;
@@ -15,13 +15,13 @@
 
   function simpan() {
     if (menyimpan || !Object.keys(kotor).length) return;
-    var paket = kotor; kotor = {}; menyimpan = true;
+    var paket = kotor; kotor = {}; dikirim = paket; menyimpan = true;
     tampil('Menyimpan…');
     window.MIKRO.kirimUrl(urlSimpan, { jawaban: paket }).then(function (d) {
       menyimpan = false;
-      if (d.ok) { tampil('✓ Tersimpan otomatis ' + d.waktu); }
-      else { Object.keys(paket).forEach(function (k) { if (!(k in kotor)) kotor[k] = paket[k]; }); tampil(d.pesan || 'Gagal menyimpan. Periksa koneksi.', true); }
-      if (Object.keys(kotor).length) jadwal();
+      if (d.ok) { dikirim = {}; tampil('✓ Tersimpan otomatis ' + d.waktu); if (Object.keys(kotor).length) jadwal(); }
+      else { Object.keys(paket).forEach(function (k) { if (!(k in kotor)) kotor[k] = paket[k]; }); tampil(d.pesan || 'Gagal menyimpan. Periksa koneksi.', true);
+        clearTimeout(tunda); tunda = setTimeout(simpan, 15000); } // ditolak server (mis. LKPD ditutup guru): coba lagi pelan-pelan
     }).catch(function () {
       menyimpan = false;
       Object.keys(paket).forEach(function (k) { if (!(k in kotor)) kotor[k] = paket[k]; });
@@ -29,6 +29,21 @@
       setTimeout(simpan, 4000);
     });
   }
+  // Jawaban yang belum tersimpan tetap dikirim saat siswa pindah halaman atau menutup tab.
+  window.addEventListener('submit', function (e) { if (e.target === form && !e.defaultPrevented) dikumpulkan = true; });
+  window.addEventListener('pageshow', function () { dikumpulkan = false; });
+  window.addEventListener('pagehide', function () {
+    if (dikumpulkan) return;
+    var sisa = {};
+    [menyimpan ? dikirim : {}, kotor].forEach(function (p) { Object.keys(p).forEach(function (k) { sisa[k] = p[k]; }); });
+    if (!Object.keys(sisa).length) return;
+    fetch(urlSimpan, {
+      method: 'POST', credentials: 'same-origin', keepalive: true,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-TOKEN': window.MIKRO.csrf },
+      body: JSON.stringify({ jawaban: sisa })
+    }).catch(function () {});
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') simpan(); });
   function jadwal() { clearTimeout(tunda); tunda = setTimeout(simpan, 800); }
 
   function catat(el) {
@@ -81,7 +96,7 @@
       if (!ok) return;
       window.MIKRO.kirimUrl(urlHapus + b.dataset.hapusBerkas + '/hapus', {}).then(function (d) {
         if (d.ok) { var dft = b.closest('[data-daftar]'); b.closest('.berkas-item').remove(); if (dft) segarkanKuota(dft.dataset.daftar); tampil('✓ Berkas dihapus'); } else tampil(d.pesan || 'Gagal menghapus.', true);
-      });
+      }).catch(function () { tampil('Gagal menghapus. Periksa koneksi.', true); });
     });
   });
 })();

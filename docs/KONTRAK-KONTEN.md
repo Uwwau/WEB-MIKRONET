@@ -222,6 +222,7 @@ Semua isi langkah modul sekarang bisa diubah guru dari **Kelola modul → Edit m
 
 - Menu **Diskusi** untuk siswa, guru, dan admin. Setiap pertanyaan punya *ruang* (Semua kelas = lintas kelas, atau satu kelas saja) dan *topik* (Umum atau Modul tertentu).
 - Siswa lain bisa membalas atau menekan **Saya juga ingin tahu**. Balasan guru diberi lencana *Guru*; penanya atau guru bisa menandai satu balasan sebagai **Jawaban** (topik otomatis selesai).
+- Tulisan baru dari guru/admin tampil sebagai **Pengumuman**, bukan pertanyaan, dan tidak dihitung "Belum dijawab". Tombol **Balas** di satu balasan mencatat siapa yang dibalas (`diskusi_balasan.balas_ke`).
 - Guru pengajar dan admin bisa menyematkan, menandai selesai, dan menghapus pertanyaan/balasan. Batas kirim 12 pesan per 10 menit per akun.
 
 ## Berkas bawaan per modul (`database/content/`, N = nomor modul)

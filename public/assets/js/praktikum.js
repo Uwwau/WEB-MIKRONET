@@ -30,7 +30,7 @@
   next.addEventListener('click', function () {
     if (sekarang < total) {
       var selesaiN = sekarang;
-      kirim({ langkah: selesaiN }).then(function (r) { if (!r.ok && status) status.textContent = r.pesan || 'Kemajuan belum tersimpan.'; });
+      kirim({ langkah: selesaiN }).then(function (r) { status.textContent = r.ok ? '' : (r.pesan || 'Kemajuan belum tersimpan.'); }).catch(function () { status.textContent = 'Kemajuan belum tersimpan. Periksa koneksi.'; });
       tampil(sekarang + 1, true);
       return;
     }
@@ -38,10 +38,10 @@
     kirim({ langkah: total, selesai: true }).then(function (r) {
       if (r.ok) {
         selesai = true; tampil(total, false);
-        status.textContent = 'Praktikum selesai. Lanjut ke Pengumpulan untuk mengunggah hasilmu.';
+        status.textContent = 'Praktikum selesai.';
         if (lanjut) { lanjut.hidden = false; lanjut.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       } else { next.disabled = false; status.textContent = r.pesan || 'Gagal menyimpan. Coba lagi.'; }
-    });
+    }).catch(function () { next.disabled = false; status.textContent = 'Gagal menyimpan. Periksa koneksi, lalu tekan lagi.'; });
   });
   tampil(sekarang, false);
 })();

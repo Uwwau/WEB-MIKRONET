@@ -10,14 +10,15 @@
 
   var lanjut = document.getElementById('lanjut');
   function cadangan(pesan) {
+    pdf = null; // penampil bawaan browser yang dipakai; tombol dan perubahan ukuran layar tidak berlaku lagi
     // Bila PDF.js gagal dimuat (mis. tanpa internet), tampilkan PDF lewat penampil bawaan browser.
     area.className = 'pv-area';
     area.innerHTML = '';
     var f = document.createElement('iframe'); f.src = urlPdf; f.title = 'Materi PDF'; f.style.cssText = 'width:100%;height:75vh;border:0;background:#fff';
     area.appendChild(f);
     [prev, next, tombolMode, info].forEach(function (x) { if (x) x.style.display = 'none'; });
-    if (statusEl) statusEl.textContent = pesan + ' Kemajuan baca tidak tercatat otomatis. Setelah selesai membaca, tekan tombol di bawah.';
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--utama'; b.textContent = 'Saya sudah selesai membaca';
+    if (statusEl) statusEl.textContent = pesan + ' Tekan tombol di bawah setelah selesai membaca.';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--utama'; b.textContent = 'Selesai membaca';
     b.addEventListener('click', function () {
       window.MIKRO.kirimUrl(urlProgres, { tuntas: true }).then(function (d) {
         if (d.ok) { b.disabled = true; if (lanjut) lanjut.hidden = false; if (statusEl) statusEl.textContent = 'Materi ditandai selesai.'; }
@@ -63,6 +64,7 @@
   }
 
   function tampilHalaman(n) {
+    if (!pdf) return; // PDF masih dimuat
     n = Math.max(1, Math.min(total, n));
     sekarang = n;
     info.textContent = 'Halaman ' + n + ' / ' + total;
@@ -103,6 +105,7 @@
   }
 
   function ubahMode() {
+    if (!pdf) return;
     modeGulir = !modeGulir;
     tombolMode.textContent = modeGulir ? 'Mode halaman' : 'Mode gulir';
     if (modeGulir) bangunGulir(sekarang);
@@ -134,13 +137,16 @@
     document.addEventListener('fullscreenchange', function () {
       pv.style.background = document.fullscreenElement ? '#fff' : '';
       area.style.minHeight = document.fullscreenElement ? 'calc(100vh - 70px)' : '';
-      if (modeGulir) bangunGulir(sekarang); else tampilHalaman(sekarang);
+      if (pdf && modeGulir) bangunGulir(sekarang); else tampilHalaman(sekarang);
     });
   }
-  var tundaUkuran;
+  var tundaUkuran, lebarLama = window.innerWidth;
   window.addEventListener('resize', function () {
+    // Di HP, bilah alamat yang muncul/hilang hanya mengubah tinggi. Dalam mode gulir posisi baca jangan ikut bergeser.
+    if (modeGulir && window.innerWidth === lebarLama) return;
+    lebarLama = window.innerWidth;
     clearTimeout(tundaUkuran);
-    tundaUkuran = setTimeout(function () { if (modeGulir) bangunGulir(sekarang); else tampilHalaman(sekarang); }, 250);
+    tundaUkuran = setTimeout(function () { if (pdf && modeGulir) bangunGulir(sekarang); else tampilHalaman(sekarang); }, 250);
   });
 
   pdfjsLib.getDocument({ url: urlPdf, withCredentials: true }).promise.then(function (d) {

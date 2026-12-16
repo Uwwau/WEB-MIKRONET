@@ -42,6 +42,8 @@
     window.MIKRO.kirimUrl(urlJawab, { j: jawaban }).then(function (r) {
       menyimpan = false;
       if (r && r.selesai && r.url) { selesai = true; window.location.href = r.url; return; }
+      // Samakan hitung mundur dengan waktu server (jam di HP bisa tertinggal saat layar mati).
+      if (r && r.ok && typeof r.sisa === 'number') tenggat = performance.now() + r.sisa * 1000;
       if (r && r.ok) { status(kotor ? 'Menyimpan…' : 'Tersimpan otomatis'); if (kotor) simpan(); return; }
       throw new Error('gagal');
     }).catch(function () {

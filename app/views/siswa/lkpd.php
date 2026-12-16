@@ -1,11 +1,11 @@
 <?php meta('judul', 'Pengumpulan'); meta('skrip', ['js/lkpd.js']);
 $jaw = $pg['jawaban_arr'];
 $dinilai = $pg['nilai'] !== null && $terkunci; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ' · Pengumpulan 4 dari 6', 'judul' => $def['judul'] ?? 'Pengumpulan', 'sub' => $def['petunjuk'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']], 'jejak' => Modul::langkah($m, Auth::id()), 'aktif' => 'lkpd']) ?>
+<?= View::bagian('partials/kepala', ['judul' => $def['judul'] ?? 'Pengumpulan', 'sub' => $def['petunjuk'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']], 'jejak' => Modul::langkah($m, Auth::id()), 'aktif' => 'lkpd']) ?>
 <div class="isi isi--sempit">
-  <?php if (!empty($def['contoh'])): ?><div class="catatan-contoh"><b>Konten contoh.</b> Simpan otomatis, unggah, kumpul, dan nilai sudah berfungsi.</div><?php endif; ?>
+  <?php if (!empty($def['contoh'])): ?><div class="catatan-contoh"><b>Konten contoh.</b></div><?php endif; ?>
   <?php if ($terkunci): ?>
-    <div class="flash flash--info">Hasil praktikum sudah dikumpulkan<?= $pg['dikumpulkan_pada'] ? ' pada ' . e(hari_id($pg['dikumpulkan_pada']) . ', ' . date('H:i', strtotime($pg['dikumpulkan_pada']))) : '' ?> dan tidak bisa diubah lagi.</div>
+    <div class="flash flash--info">Hasil praktikum sudah dikumpulkan<?= $pg['dikumpulkan_pada'] ? ' pada ' . e(hari_id($pg['dikumpulkan_pada']) . ', ' . date('H:i', strtotime($pg['dikumpulkan_pada']))) : '' ?>.</div>
   <?php endif; ?>
   <?php if (!$terkunci && trim((string) $pg['catatan']) !== ''): ?>
     <div class="flash flash--info">Catatan dari gurumu: <?= e($pg['catatan']) ?></div>
@@ -38,7 +38,7 @@ $dinilai = $pg['nilai'] !== null && $terkunci; ?>
                     <?php if (!$terkunci): ?><button type="button" data-hapus-berkas="<?= (int) $f['id'] ?>" aria-label="Hapus <?= e($f['nama_asli']) ?>">✕</button><?php endif; ?>
                   </div>
                 <?php endforeach; ?></div>
-              <?php if (!$terkunci): $maksB = (int) ($b['maks_berkas'] ?? 3); $jenisB = preg_match('/\.pkt|project/i', (string) $b['label']) ? 'file .pkt atau .zip' : (preg_match('/\.rsc|export/i', (string) $b['label']) ? 'file .rsc hasil /export' : (preg_match('/^(foto|screenshot|tangkapan|bukti)/i', (string) $b['label']) ? 'foto atau PDF' : 'foto, PDF, .pkt, atau .zip')); $penuh = count($berkas[$id] ?? []) >= $maksB; ?><label class="unggah" data-maks="<?= $maksB ?>"<?= $penuh ? ' hidden' : '' ?>><?= icon('upload', 20) ?> Pilih berkas: <?= e($jenisB) ?> (maks. 20 MB<?= $maksB > 1 ? ', paling banyak ' . $maksB . ' berkas' : ', 1 berkas' ?>)<input type="file" data-unggah-butir="<?= e($id) ?>" accept=".jpg,.jpeg,.png,.webp,.pdf,.pkt,.zip,.rsc"></label><p class="mini penuh-teks"<?= $penuh ? '' : ' hidden' ?>>Sudah <?= $maksB ?> berkas. Untuk mengganti, hapus dulu berkas di atas (tombol ✕).</p><?php elseif (empty($berkas[$id])): ?><p class="mini" style="margin:0">Tidak ada berkas.</p><?php endif; ?>
+              <?php if (!$terkunci): $maksB = (int) ($b['maks_berkas'] ?? 3); $jenisB = preg_match('/\.pkt|project/i', (string) $b['label']) ? 'file .pkt atau .zip' : (preg_match('/\.rsc|export/i', (string) $b['label']) ? 'file .rsc hasil /export' : (preg_match('/^(foto|screenshot|tangkapan|bukti)/i', (string) $b['label']) ? 'foto atau PDF' : 'foto, PDF, .pkt, atau .zip')); $penuh = count($berkas[$id] ?? []) >= $maksB; ?><label class="unggah" data-maks="<?= $maksB ?>"<?= $penuh ? ' hidden' : '' ?>><?= icon('upload', 20) ?> Pilih berkas: <?= e($jenisB) ?> (maks. 20 MB<?= $maksB > 1 ? ', paling banyak ' . $maksB . ' berkas' : ', 1 berkas' ?>)<input type="file" data-unggah-butir="<?= e($id) ?>" accept=".jpg,.jpeg,.png,.webp,.pdf,.pkt,.zip,.rsc"></label><p class="mini penuh-teks"<?= $penuh ? '' : ' hidden' ?>>Sudah <?= $maksB ?> berkas. Hapus satu untuk mengganti.</p><?php elseif (empty($berkas[$id])): ?><p class="mini" style="margin:0">Tidak ada berkas.</p><?php endif; ?>
             <?php else: ?>
               <label for="b-<?= e($id) ?>"><?= e($b['label']) ?><?= $wajib ? ' <span class="wajib" aria-label="wajib">*</span>' : '' ?></label>
               <?php if (!empty($b['petunjuk'])): ?><div class="ket"><?= e($b['petunjuk']) ?></div><?php endif; ?>

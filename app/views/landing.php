@@ -14,7 +14,7 @@
   <main class="land-hero" id="isi">
     <div>
       <h1>Belajar jaringan dengan cara yang lebih <em>PRAKTIS</em>.</h1>
-      <p class="lead">Media belajar untuk siswa TKJ SMK Negeri 1 Sawit. Baca materi, ikuti praktikum, dan main simulasi jaringan, semuanya dalam satu akun MIKRO-NET.</p>
+      <p class="lead">Media belajar untuk siswa TKJ SMK Negeri 1 Sawit.</p>
       <div class="tombol-baris">
         <a class="btn btn--kuning" href="<?= e(url('/daftar')) ?>">Daftar dengan kode kelas</a>
         <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Sudah punya akun</a>
@@ -30,15 +30,13 @@
 <section class="land-bagian tentang" id="tentang" aria-labelledby="tentang-judul">
   <div class="tentang-kepala" data-muncul>
     <div>
-      <p class="alis">Tentang MIKRO-NET</p>
-      <h2 id="tentang-judul">Belajar jaringan, lalu coba sendiri.</h2>
+      <h2 id="tentang-judul">Tentang</h2>
     </div>
-    <p class="lead">MIKRO-NET adalah media pembelajaran jaringan untuk siswa TKJ SMK Negeri 1 Sawit. Materi pembelajaran dipadukan dengan simulasi, tugas praktik, dan aktivitas yang dapat dikerjakan langsung melalui web.</p>
   </div>
   <ol class="tentang-poin" data-muncul>
-    <li><span class="angka" aria-hidden="true">01</span><h3>Materi jaringan</h3><p>IP addressing, subnetting, topologi, MikroTik, hingga jaringan nirkabel.</p></li>
-    <li><span class="angka" aria-hidden="true">02</span><h3>Belajar sambil praktik</h3><p>Gunakan simulasi dan tugas untuk mencoba konsep yang dipelajari.</p></li>
-    <li><span class="angka" aria-hidden="true">03</span><h3>Terhubung dengan pembelajaran kelas</h3><p>Materi, tugas, pengumpulan, dan penilaian berada dalam satu platform.</p></li>
+    <li><h3>Materi</h3><p>IP address, subnetting, topologi, MikroTik, dan nirkabel.</p></li>
+    <li><h3>Praktik</h3><p>Simulasi dan tugas praktikum.</p></li>
+    <li><h3>Penilaian</h3><p>Pengumpulan, nilai, dan catatan guru.</p></li>
   </ol>
 </section>
 
@@ -46,9 +44,8 @@
   <div data-muncul>
     <h3>Untuk siswa</h3>
     <ul>
-      <li>Minta kode kelas ke gurumu, lalu daftar dengan email dan NIS.</li>
-      <li>Nilai pengumpulan dan catatan guru muncul di halaman Nilai.</li>
-      <li>Kalkulator IP dan subnetting tersedia untuk memeriksa hitunganmu.</li>
+      <li>Daftar dengan kode kelas dari gurumu.</li>
+      <li>Lihat nilai dan catatan guru.</li>
     </ul>
     <a class="btn btn--kuning" href="<?= e(url('/daftar')) ?>">Daftar dengan kode kelas</a>
   </div>
@@ -56,9 +53,8 @@
     <div class="jar"><?= jaringan() ?></div>
     <h3>Untuk guru</h3>
     <ul>
-      <li>Buat kelas dan bagikan kodenya. Siswa masuk ke kelas.</li>
-      <li>Lihat siapa yang sudah mengumpulkan LKPD, baca jawabannya, lalu nilai dengan rubrik.</li>
-      <li>Kembalikan LKPD ke siswa bila perlu diperbaiki.</li>
+      <li>Buat kelas dan bagikan kodenya.</li>
+      <li>Nilai LKPD siswa dengan rubrik.</li>
     </ul>
     <p class="mini">Akun guru dibuat oleh admin sekolah.</p>
     <a class="btn btn--kaca" href="<?= e(url('/masuk')) ?>">Masuk sebagai guru</a>
@@ -69,19 +65,18 @@
   <div class="unduh-app__kartu" data-muncul>
     <div class="jar"><?= jaringan() ?></div>
     <div class="unduh-app__isi">
-      <p class="alis">Aplikasi Android</p>
-      <h2 id="aplikasi-judul">MIKRO-NET di HP, tetap jalan di lab tanpa sinyal.</h2>
+      <h2 id="aplikasi-judul">Aplikasi Android</h2>
       <ul>
-        <li>Materi PDF bisa diunduh lalu dibaca offline.</li>
-        <li>13 alat TKJ (subnet, VLSM, VLAN, NAT, bandwidth) jalan tanpa internet.</li>
-        <li>Foto bukti praktikum langsung terkirim ke gurumu; kalau sinyal hilang, dikirim otomatis nanti.</li>
-        <li>Notifikasi saat guru membalas diskusi atau menilai pekerjaanmu.</li>
+        <li>Baca materi offline.</li>
+        <li>13 alat TKJ tanpa internet.</li>
+        <li>Kirim foto bukti praktikum.</li>
+        <li>Notifikasi balasan dan nilai.</li>
       </ul>
       <div class="tombol-baris">
         <a class="btn btn--kuning" href="<?= e(url('/unduh/android')) ?>" download><?= icon('down', 18) ?> Unduh APK</a>
         <span class="unduh-app__ket">Versi <?= e($apk['versi']) ?> · <?= (int) $apk['mb'] ?> MB · Android 7 ke atas</span>
       </div>
-      <p class="mini">Saat memasang, izinkan peramban memasang aplikasi dari luar Play Store. Masuk memakai akun MIKRO-NET yang sama dengan di web.</p>
+      <p class="mini">Izinkan pemasangan dari luar Play Store. Masuk dengan akun yang sama.</p>
     </div>
     <div class="unduh-app__hp" aria-hidden="true">
       <div class="hp-layar">
@@ -94,4 +89,4 @@
   </div>
 </section>
 <?php endif; ?>
-<footer class="land-kaki"><span>Program Hibah Pembelajaran Berdampak · Kampus Mengajar · Universitas Sebelas Maret 2026</span><span>MBKM SMKN 1 Sawit</span></footer>
+

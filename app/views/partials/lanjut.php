@@ -10,7 +10,7 @@ if ($sel):
     $nama = ['materi' => 'Materi', 'simulasi' => 'Simulasi', 'praktikum' => 'Praktikum', 'lkpd' => 'Pengumpulan', 'lembar' => 'LKPD', 'refleksi' => 'Refleksi'][$sel['kunci']] ?? $sel['judul'];
     ?>
 <div class="lanjut" id="<?= e($id) ?>"<?= empty($tampil) ? ' hidden' : '' ?>>
-  <span>Langkah ini selesai. Siap lanjut?</span>
+  <span>Selesai</span>
   <a class="btn btn--kuning" href="<?= e(url($sel['href'])) ?>">Lanjut ke <?= e($nama) ?> <?= icon('arrow', 18) ?></a>
 </div>
 <?php endif; ?>

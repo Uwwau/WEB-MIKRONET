@@ -4,8 +4,8 @@ $label ??= 'LKPD'; $dasar ??= '/guru/lkpd/' . $lb['id'];
 $kembali ??= ['/guru/penilaian?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Daftar penilaian'];
 meta('judul', $label . ' ' . $siswa['nama']);
 $jaw = $lb['jawaban_arr']; $huruf = 'abcde'; $kumpul = $lb['status'] === 'dikumpulkan';
-$jPg = count($def['pg'] ?? []); $poin = Lembar::poinPg($def); $benar = Lembar::jumlahBenar($def, $jaw); ?>
-<?= View::bagian('partials/kepala', ['konteks' => $label . ' · Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $kumpul ? 'Dikumpulkan ' . hari_id($lb['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($lb['dikumpulkan_pada'])) : 'Masih draf, belum dikumpulkan siswa.', 'kembali' => $kembali]) ?>
+$jPg = $kumpul ? count(array_intersect_key($jaw, array_flip(array_column($def['pg'] ?? [], 'id')))) : count($def['pg'] ?? []); $poin = Lembar::poinPg($def); $benar = Lembar::jumlahBenar($def, $jaw); ?>
+<?= View::bagian('partials/kepala', ['konteks' => $label . ' · Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $kumpul ? 'Dikumpulkan ' . hari_id($lb['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($lb['dikumpulkan_pada'])) : 'Draf, belum dikumpulkan', 'kembali' => $kembali]) ?>
 <div class="isi"><div class="kolom">
   <div>
     <section class="card lkpd-bagian">
@@ -22,7 +22,7 @@ $jPg = count($def['pg'] ?? []); $poin = Lembar::poinPg($def); $benar = Lembar::j
       <?php foreach ($def['uraian'] ?? [] as $i => $s): $t = trim((string) ($jaw[$s['id']] ?? '')); ?>
         <div class="butir">
           <span class="label"><?= nl2br(e($s['soal'])) ?></span>
-          <div class="jawaban-teks"><?= !array_key_exists($s['id'], $jaw) && $kumpul ? '<span class="mini">Soal ditambahkan setelah siswa mengumpulkan; tidak dinilai.</span>' : ($t === '' ? '<span class="mini">Tidak diisi</span>' : nl2br(e($t))) ?></div>
+          <div class="jawaban-teks"><?= !array_key_exists($s['id'], $jaw) && $kumpul ? '<span class="mini">Soal tambahan, tidak dinilai.</span>' : ($t === '' ? '<span class="mini">Tidak diisi</span>' : nl2br(e($t))) ?></div>
           <details class="contoh-jawab"><summary>Kunci / contoh jawaban</summary><p><?= nl2br(e($s['kunci'] ?? '')) ?></p></details>
         </div>
       <?php endforeach; ?>

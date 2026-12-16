@@ -2,17 +2,16 @@
 meta('judul', $nama . ' · Modul ' . $m['nomor']);
 meta('skrip', ['js/editor-konten.js']);
 $terkunci = !empty($kunci['terkumpul']); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Kelola modul · Modul ' . $m['nomor'], 'judul' => 'Edit ' . $nama, 'sub' => $m['judul'], 'kembali' => ['/kelola/modul/' . $m['id'], 'Modul ' . $m['nomor']]]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Edit ' . $nama, 'sub' => $m['judul'], 'kembali' => ['/kelola/modul/' . $m['id'], 'Modul ' . $m['nomor']]]) ?>
 <div class="isi isi--sempit">
   <div class="card editor-info">
-    <p style="margin:0"><?= e(Konten::JENIS[$jenis]['ket']) ?>.
-      <?php if ($info['sumber'] === 'db'): ?>Terakhir diubah <?= e($info['oleh'] ?? '-') ?>, <?= e(hari_id((string) $info['pada'], true)) ?> <?= e(substr((string) $info['pada'], 11, 5)) ?>.
-      <?php elseif ($info['sumber'] === 'berkas'): ?>Sekarang memakai isi bawaan; setelah disimpan, isi ini tersimpan di database.
-      <?php else: ?>Belum ada isi. Langkah ini tidak tampil untuk siswa sampai diisi.<?php endif; ?></p>
-    <?php if ($terkunci): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Sudah ada siswa yang mengisi atau mengumpulkan. Soal/butir lama ditandai <b>terkunci</b>: kunci jawaban, jenis isian, dan skornya tidak bisa diubah atau dihapus. Teks boleh dirapikan dan soal/butir baru boleh ditambah.</p><?php endif; ?>
-    <?php if (!empty($kunci['dinilai'])): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Sudah ada pengumpulan yang dinilai, jadi jumlah kriteria dan skor maksimal rubrik dikunci.</p><?php endif; ?>
-    <?php if ($jenis === 'remidi' || $jenis === 'pengayaan'): ?><p class="mini" style="margin:12px 0 0">Soal ini diberikan kepada siswa yang <?= $jenis === 'remidi' ? 'belum mencapai KKM (nilai remidi maksimal sama dengan KKM)' : 'sudah tuntas, sebagai tantangan tambahan' ?>.</p><?php endif; ?>
-    <?php if ($jenis === 'diagnostik'): ?><p class="mini" style="margin:12px 0 0">Dikerjakan siswa sekali di awal pertemuan, tidak masuk nilai modul. Hasilnya muncul di Ruang guru → Diagnostik untuk menentukan siapa yang perlu kartu bantuan dan siapa yang siap tantangan.</p><?php endif; ?>
+    <p style="margin:0"><?php if ($info['sumber'] === 'db'): ?>Terakhir diubah <?= e($info['oleh'] ?? '-') ?>, <?= e(hari_id((string) $info['pada'], true)) ?> <?= e(substr((string) $info['pada'], 11, 5)) ?>.
+      <?php elseif ($info['sumber'] === 'berkas'): ?>Isi bawaan.
+      <?php else: ?>Belum diisi, jadi tidak tampil untuk siswa.<?php endif; ?></p>
+    <?php if ($terkunci): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Sudah diisi siswa. Kunci, jenis isian, dan skor yang <b>terkunci</b> tidak bisa diubah; teks masih bisa.</p><?php endif; ?>
+    <?php if (!empty($kunci['dinilai'])): ?><p class="flash flash--info" style="position:static;margin:12px 0 0">Rubrik dikunci karena sudah dipakai menilai.</p><?php endif; ?>
+    <?php if ($jenis === 'remidi' || $jenis === 'pengayaan'): ?><p class="mini" style="margin:12px 0 0">Untuk siswa yang <?= $jenis === 'remidi' ? 'belum mencapai KKM. Nilai remidi maksimal sama dengan KKM' : 'sudah tuntas' ?>.</p><?php endif; ?>
+    <?php if ($jenis === 'diagnostik'): ?><p class="mini" style="margin:12px 0 0">Dikerjakan sekali di awal pertemuan. Tidak masuk nilai.</p><?php endif; ?>
   </div>
 
   <div id="editor" class="editor" data-jenis="<?= e($jenis) ?>" data-nomor="<?= (int) $m['nomor'] ?>"
@@ -40,7 +39,7 @@ $terkunci = !empty($kunci['terkumpul']); ?>
     </section>
     <?php if (!$terkunci && $info['sumber'] !== null && !$info['kosong']): ?>
     <section class="card zona-bahaya"><h2>Kosongkan</h2>
-      <p class="mini">Langkah ini disembunyikan dari siswa sampai diisi lagi. Isi sekarang tetap tersimpan di riwayat.</p>
+      <p class="mini">Langkah disembunyikan dari siswa. Isi tetap ada di riwayat.</p>
       <form method="post" action="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/' . $jenis . '/kosongkan')) ?>" data-konfirmasi="Kosongkan <?= e($nama) ?> Modul <?= (int) $m['nomor'] ?>?" data-ya="Kosongkan"><?= csrf_field() ?><button class="btn btn--bahaya" type="submit">Kosongkan <?= e(mb_strtolower($nama)) ?></button></form>
     </section>
     <?php endif; ?>

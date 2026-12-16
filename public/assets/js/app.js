@@ -206,3 +206,82 @@
   var n = a.parentNode;
   if (n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2;
 })();
+
+// Diskusi: tombol Balas membuka kolom tulis di balasan itu; menu titik tiga tertutup saat klik di luar atau Escape.
+(function () {
+  function tutupMenu(kecuali) {
+    document.querySelectorAll('.dk-menu[open]').forEach(function (m) { if (m !== kecuali) m.open = false; });
+  }
+  document.addEventListener('click', function (e) {
+    tutupMenu(e.target.closest('.dk-menu'));
+    var t = e.target.closest('[data-balas]');
+    if (!t) return;
+    var f = document.getElementById(t.getAttribute('data-balas'));
+    f.hidden = !f.hidden;
+    t.setAttribute('aria-expanded', f.hidden ? 'false' : 'true');
+    if (!f.hidden) f.querySelector('textarea').focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var m = document.querySelector('.dk-menu[open]');
+    if (m) { m.open = false; m.querySelector('summary').focus(); }
+  });
+})();
+
+// Nilai siswa: tombol catatan mengisi kotak di samping; di layar kecil kotaknya muncul dari bawah.
+(function () {
+  var kotak = document.querySelector('.nl-cat');
+  if (!kotak) return;
+  var kecil = window.matchMedia('(max-width:1000px)');
+  function siapkan() { kotak.close(); if (!kecil.matches) kotak.show(); }
+  if (kecil.matches) kotak.close();
+  kecil.addEventListener('change', siapkan);
+  document.querySelector('.nl-t').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-catatan]');
+    if (!t) return;
+    document.querySelectorAll('[data-catatan]').forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+    kotak.querySelectorAll('[data-isi]').forEach(function (x) { x.hidden = x.dataset.isi !== t.dataset.catatan; });
+    kotak.scrollTop = 0;
+    if (kecil.matches) kotak.showModal();
+  });
+  kotak.addEventListener('click', function (e) { if (e.target === kotak && kecil.matches) kotak.close(); });
+})();
+
+// Nilai siswa: tabel dibagi per halaman. Tanpa JavaScript semua baris tetap tampil.
+(function () {
+  var kartu = document.querySelector('.nl-t[data-per]');
+  if (!kartu) return;
+  var badan = kartu.querySelector('tbody'), baris = [].slice.call(badan.rows);
+  var per = +kartu.dataset.per, jumlah = Math.ceil(baris.length / per), kini = 1;
+  if (jumlah < 2) return;
+  // Baris kosong supaya tinggi tabel sama di semua halaman.
+  while (baris.length < jumlah * per) {
+    var tr = badan.insertRow();
+    tr.className = 'nl-isian';
+    tr.setAttribute('aria-hidden', 'true');
+    tr.insertCell().colSpan = 6;
+    baris.push(tr);
+  }
+  var nav = document.createElement('nav');
+  nav.className = 'nl-hal';
+  nav.setAttribute('aria-label', 'Halaman nilai');
+  kartu.appendChild(nav);
+  function panah(d) { return '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  function tombol(isi, ke, nama) {
+    return '<button type="button" data-ke="' + ke + '" aria-label="' + nama + '"' + (ke === kini ? ' aria-current="page"' : '') + (ke < 1 || ke > jumlah ? ' disabled' : '') + '>' + isi + '</button>';
+  }
+  function tampil() {
+    baris.forEach(function (b, i) { b.hidden = i < (kini - 1) * per || i >= kini * per; });
+    var awal = Math.max(1, Math.min(kini - 2, jumlah - 4)), html = tombol(panah('M15 5l-7 7l7 7'), kini - 1, 'Halaman sebelumnya');
+    for (var i = awal; i <= Math.min(jumlah, awal + 4); i++) html += tombol(i, i, 'Halaman ' + i);
+    nav.innerHTML = html + tombol(panah('M9 5l7 7l-7 7'), kini + 1, 'Halaman berikutnya');
+  }
+  nav.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    kini = +t.dataset.ke;
+    tampil();
+    nav.querySelector('[aria-current]').focus({ preventScroll: true });
+  });
+  tampil();
+})();

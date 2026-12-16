@@ -11,7 +11,7 @@ abstract class Kontroler
     protected static function menu(string $peran): array
     {
         return match ($peran) {
-            'siswa' => [['/siswa', 'Beranda', 'home'], ['/modul', 'Modul', 'grid'], ['/diskusi', 'Diskusi', 'chat'], ['/kuis', 'Kuis', 'edit'], ['/nilai', 'Nilai', 'award'], ['/alat/subnet', 'Alat bantu', 'wrench']],
+            'siswa' => [['/siswa', 'Beranda', 'home'], ['/modul', 'Modul', 'grid'], ['/diskusi', 'Diskusi', 'chat'], ['/nilai', 'Nilai', 'award'], ['/alat/subnet', 'Alat bantu', 'wrench']],
             'guru' => [['/guru', 'Beranda', 'home'], ['/guru/kelas', 'Kelas', 'users'], ['/guru/kemajuan', 'Kemajuan', 'award'], ['/guru/penilaian', 'Penilaian', 'clip'], ['/guru/analisis', 'Analisis', 'chart'], ['/diskusi', 'Diskusi', 'chat'], ['/kelola/modul', 'Modul', 'layers'], ['/kelola/kuis', 'Kuis', 'edit']],
             'admin' => [['/admin', 'Ringkasan', 'home'], ['/admin/pengguna', 'Pengguna', 'users'], ['/kelola/modul', 'Modul', 'layers'], ['/kelola/kuis', 'Kuis', 'edit'], ['/admin/kelas', 'Kelas', 'grid'], ['/guru/penilaian', 'Penilaian', 'clip'], ['/guru/analisis', 'Analisis', 'chart'], ['/diskusi', 'Diskusi', 'chat']],
             default => [],
@@ -61,7 +61,7 @@ abstract class Kontroler
         if ($json) {
             Respon::json(['ok' => false, 'pesan' => 'Selesaikan langkah sebelumnya dulu.'], 403);
         }
-        flash('info', 'Selesaikan langkah sebelumnya dulu, baru langkah ini terbuka.');
+        flash('info', 'Selesaikan langkah sebelumnya dulu.');
         Respon::alihkan('/modul/' . $m['id']);
     }
 }

@@ -1,4 +1,4 @@
-<?php meta('judul', 'Daftar'); meta('kiri', 'Satu kode kelas, satu akun.'); ?>
+<?php meta('judul', 'Daftar'); ?>
 <h2>Buat akun siswa</h2>
 <p>Kamu butuh kode kelas dari gurumu.</p>
 <form method="post" action="<?= e(url('/daftar')) ?>" novalidate>
@@ -6,7 +6,7 @@
   <div class="field"><label for="kode">Kode kelas</label><input class="input input--mono" id="kode" name="kode" placeholder="mis. TKJ1-7K2Q" value="<?= lama('kode', $kodeAwal) ?>" autocapitalize="characters" autocomplete="off" required aria-describedby="cek-kode" data-cek="<?= e(url('/daftar/cek-kode')) ?>"><div class="cek-kode" id="cek-kode" aria-live="polite"></div></div>
   <div class="field"><label for="nama">Nama lengkap</label><input class="input" id="nama" name="nama" autocomplete="name" value="<?= lama('nama') ?>" required></div>
   <div class="baris2">
-    <div class="field"><label for="nis">NIS atau nomor absen</label><input class="input input--mono" id="nis" name="nis" value="<?= lama('nis') ?>" maxlength="30" required aria-describedby="nis-hint"><div class="hint" id="nis-hint">Ikuti arahan gurumu: pakai NIS atau nomor absen. Tidak boleh sama dengan teman sekelas.</div></div>
+    <div class="field"><label for="nis">NIS atau nomor absen</label><input class="input input--mono" id="nis" name="nis" value="<?= lama('nis') ?>" maxlength="30" required></div>
     <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" value="<?= lama('email') ?>" required></div>
   </div>
   <div class="baris2">

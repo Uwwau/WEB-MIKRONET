@@ -1,6 +1,6 @@
 <?php meta('judul', 'Impor soal');
 $contoh = "1 | Berapa jumlah bit pada satu alamat IPv4? | 8 | 16 | 32 | 128 | C | semua\n2 | Perangkat yang meneruskan paket antarjaringan disebut? | Hub | Router | Repeater | Kabel UTP | B"; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Kuis', 'judul' => 'Impor soal sekaligus', 'sub' => 'Tempel banyak soal dari Excel atau Google Sheets. Kalau ada satu baris yang salah, tidak ada yang disimpan.', 'kembali' => ['/kelola/kuis#bank-soal', 'Bank soal']]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Impor soal', 'sub' => 'Tempel dari Excel atau Google Sheets. Satu baris salah, semua batal disimpan.', 'kembali' => ['/kelola/kuis#bank-soal', 'Bank soal']]) ?>
 <div class="isi"><div class="kolom">
   <section class="card">
     <form method="post" action="<?= e(url('/kelola/kuis/impor')) ?>"><?= csrf_field() ?>

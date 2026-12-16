@@ -1,5 +1,5 @@
 <?php meta('judul', 'Kelola simulasi'); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin', 'judul' => 'Kelola simulasi', 'sub' => 'Simulasi (game) yang terpasang di website. Pilih simulasi untuk sebuah modul di halaman Edit modul.', 'kembali' => ['/kelola/modul', 'Semua modul']]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Kelola simulasi', 'kembali' => ['/kelola/modul', 'Semua modul']]) ?>
 <div class="isi">
   <div class="tabel-bungkus" style="margin-bottom:24px"><table class="tabel tabel--tumpuk tabel-simulasi"><thead><tr><th scope="col">Folder</th><th scope="col">Dipakai di</th><th scope="col">Diperbarui</th><th scope="col"><span class="sr">Aksi</span></th></tr></thead><tbody>
   <?php foreach ($daftar as $s): ?><tr>
@@ -18,15 +18,15 @@
         <div class="field"><label for="folder">Nama folder</label><input class="input mono" id="folder" name="folder" required maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,40}" placeholder="simulasi-p5" autocomplete="off"><div class="hint">Huruf kecil, angka, dan tanda minus.</div></div>
         <div class="field"><label for="zip">Berkas ZIP</label><input class="input" id="zip" name="zip" type="file" accept=".zip,application/zip" required><div class="hint">Berisi <code>index.html</code> (di akar ZIP atau dalam satu folder). Maks. 40 MB.</div></div>
       </div>
-      <div class="field field--centang"><input type="checkbox" id="timpa" name="timpa" value="1"><label for="timpa">Timpa bila folder sudah ada (memperbarui simulasi)</label></div>
+      <div class="field field--centang"><input type="checkbox" id="timpa" name="timpa" value="1"><label for="timpa">Timpa bila folder sudah ada</label></div>
       <button class="btn btn--utama" type="submit">Pasang simulasi</button>
     </form>
     <details class="lanjutan" style="margin-top:16px"><summary>Syarat isi simulasi</summary>
       <ul class="mini">
-        <li>Hanya berkas web: HTML, CSS, JS, JSON, gambar, audio, video, dan font. Berkas PHP atau berkas tersembunyi ditolak.</li>
-        <li>Simulasi berjalan di dalam bingkai dan berjalan dengan hak akses yang sama seperti website, jadi pasang hanya simulasi yang dibuat tim sendiri atau sumber tepercaya.</li>
-        <li>Agar skor tercatat di MIKRO-NET, simulasi mengirim <code>parent.postMessage({type:'mikronet:hasil', skor:80, skorMaks:100}, '*')</code> saat selesai.</li>
-        <li>Agar progres tersimpan, simulasi menyimpan keadaannya di <code>window.name</code> lalu mengirim <code>parent.postMessage({type:'mikronet:simpan', data: window.name}, '*')</code> (maks. 60.000 karakter).</li>
+        <li>Hanya HTML, CSS, JS, JSON, gambar, audio, video, dan font.</li>
+        <li>Simulasi punya hak akses yang sama dengan website. Pasang hanya dari sumber tepercaya.</li>
+        <li>Kirim skor: <code>parent.postMessage({type:'mikronet:hasil', skor:80, skorMaks:100}, '*')</code></li>
+        <li>Simpan progres dari <code>window.name</code>: <code>parent.postMessage({type:'mikronet:simpan', data: window.name}, '*')</code> (maks. 60.000 karakter).</li>
       </ul>
     </details>
   </section>

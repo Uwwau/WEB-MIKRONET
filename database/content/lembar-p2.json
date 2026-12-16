@@ -1,6 +1,6 @@
 {
   "judul": "LKPD Pertemuan 2 · VLAN, DHCP, VLSM & Static Route",
-  "petunjuk": "Kerjakan sendiri. Jawabanmu tersimpan otomatis. Pilihan ganda dinilai otomatis setelah dikumpulkan; uraian dinilai gurumu.",
+  "petunjuk": "Kerjakan sendiri. Jawaban tersimpan otomatis.",
   "tujuan": [
     "Menjelaskan fungsi switch, router, dan access point dalam jaringan.",
     "Menjelaskan VLAN dan inter-VLAN routing.",

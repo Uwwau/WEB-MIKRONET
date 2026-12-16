@@ -24,7 +24,7 @@ if (!isset($berikut)) {
       $status = $l['status'] ?? 'belum';
       $kelas = 'jejak--' . $status . ($kunci === $berikut ? ' jejak--berikut' : '');
       $nama = $pendek[$kunci] ?? ($l['judul'] ?? '');
-      $isi = '<span class="node" aria-hidden="true">' . ($status === 'selesai' ? icon('check', 14) : '') . '</span><span class="jejak-nama">' . e($nama) . '</span>'
+      $isi = '<span class="node" aria-hidden="true">' . ($status === 'selesai' ? icon('check', 14) : '') . '</span><span class="jejak-nama">' . ($kunci === 'lkpd' ? '<span class="jejak-lebar">' . e($nama) . '</span><span class="jejak-sempit">Kumpul</span>' : e($nama)) . '</span>'
           . '<span class="sr">: ' . e($statusTeks[$status] ?? $status) . ($kunci === $berikut ? ', langkah berikutnya' : '') . '</span>'; ?>
     <li class="<?= e($kelas) ?>"<?= $kunci !== '' && $kunci === $aktif ? ' aria-current="step"' : '' ?>>
       <?php if (!empty($l['href']) && !in_array($status, ['segera', 'terkunci'], true)): ?><a href="<?= e(url($l['href'])) ?>"><?= $isi ?></a>

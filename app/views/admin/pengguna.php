@@ -1,12 +1,12 @@
 <?php meta('judul', 'Pengguna'); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Pusat kendali', 'judul' => 'Pengguna', 'sub' => 'Tambah guru, ubah NIS siswa, atur ulang password, dan nonaktifkan akun.']) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Pengguna']) ?>
 <div class="isi">
   <section class="card" style="margin-bottom:28px"><h2>Tambah akun guru</h2>
     <form method="post" action="<?= e(url('/admin/guru')) ?>" class="form-sebaris"><?= csrf_field() ?>
       <div class="field"><label for="gn">Nama</label><input class="input" id="gn" name="nama" required maxlength="100"></div>
       <div class="field"><label for="ge">Email</label><input class="input" id="ge" name="email" type="email" required></div>
       <button class="btn btn--utama" type="submit">Buat akun</button></form>
-    <p class="hint" style="margin-bottom:0">Password sementara dibuat otomatis dan ditampilkan sekali. Guru wajib menggantinya saat pertama masuk.</p></section>
+    <p class="hint" style="margin-bottom:0">Password sementara hanya ditampilkan sekali.</p></section>
   <form class="penyaring" method="get" action="<?= e(url('/admin/pengguna')) ?>" role="search">
     <div><label class="label" for="peran">Peran</label><select class="input" id="peran" name="peran" onchange="this.form.submit()"><?php foreach (['' => 'Semua', 'siswa' => 'Siswa', 'guru' => 'Guru', 'admin' => 'Admin'] as $k => $v): ?><option value="<?= e($k) ?>" <?= $peran === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></div>
     <div><label class="label" for="q">Cari</label><input class="input" id="q" name="q" value="<?= e($cari) ?>" placeholder="nama, email, atau NIS"></div>
@@ -25,6 +25,6 @@
           <form method="post" action="<?= e(url('/admin/pengguna/' . $u['id'] . '/reset')) ?>" data-konfirmasi="Atur ulang password akun ini?"><?= csrf_field() ?><button class="btn btn--garis btn--kecil" type="submit">Reset password<span class="sr"> <?= e($u['nama']) ?></span></button></form>
           <?php if ((int) $u['id'] !== Auth::id()): ?><form method="post" action="<?= e(url('/admin/pengguna/' . $u['id'] . '/aktif')) ?>"><?= csrf_field() ?><button class="btn btn--bahaya btn--kecil" type="submit"><?= (int) $u['aktif'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?><span class="sr"> <?= e($u['nama']) ?></span></button></form><?php endif; ?></td></tr>
     <?php endforeach; ?>
-    <?php if (!$daftar): ?><tr><td colspan="5" class="kosong">Tidak ada akun yang cocok dengan pencarian ini. Coba kata kunci lain atau pilih peran Semua.</td></tr><?php endif; ?>
+    <?php if (!$daftar): ?><tr><td colspan="5" class="kosong">Tidak ada akun yang cocok.</td></tr><?php endif; ?>
   </tbody></table></div>
 </div>

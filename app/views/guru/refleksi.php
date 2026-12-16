@@ -2,7 +2,7 @@
 $sudah = array_values(array_filter($baris, fn($r) => $r['refleksi'] !== null));
 $belum = array_values(array_filter($baris, fn($r) => $r['refleksi'] === null));
 $rata = $sudah ? round(array_sum(array_map(fn($r) => (int) ($r['refleksi']['paham'] ?? 0), $sudah)) / count($sudah), 1) : 0; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Refleksi siswa', 'sub' => 'Apa yang sudah dipahami siswa, apa yang masih membingungkan, dan pertanyaan mereka untukmu.', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Refleksi siswa', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <section class="card" style="margin-bottom:22px"><?= View::bagian('partials/pemilih-guru', ['aksi' => '/guru/refleksi', 'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m]) ?></section>
   <?php if ($kelas && $m): ?>
@@ -19,6 +19,6 @@ $rata = $sudah ? round(array_sum(array_map(fn($r) => (int) ($r['refleksi']['paha
       </details>
     <?php endforeach; ?>
     <?php if ($belum): ?><section class="card"><h2>Belum mengisi (<?= count($belum) ?>)</h2><p class="mini" style="margin:0"><?= e(implode(', ', array_map(fn($r) => $r['siswa']['nama'], $belum))) ?></p></section><?php endif; ?>
-    <?php if (!$baris): ?><section class="card"><p style="margin:0">Belum ada siswa di kelas ini.</p></section><?php endif; ?>
+    <?php if (!$baris): ?><section class="card"><p style="margin:0">Belum ada siswa.</p></section><?php endif; ?>
   <?php endif; ?>
 </div>

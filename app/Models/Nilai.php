@@ -90,6 +90,55 @@ final class Nilai
         ];
     }
 
+    /**
+     * Nilai siswa per bulan untuk grafik beranda: rata-rata semua nilai per minggu (tanggal 1-7, 8-14, 15-21, 22-akhir).
+     * Hanya bulan yang ada nilainya, urut dari yang lama. 'minggu' = 4 angka (null = tidak ada nilai), 'info' = asal nilainya.
+     */
+    public static function perBulan(int $siswaId): array
+    {
+        $baris = [];
+        foreach (['Praktik' => ['lkpd_pengumpulan', ''], 'LKPD' => ['lembar_kerja', ''], 'Remidi' => ['tindak_lanjut', " AND t.jenis = 'remidi'"], 'Pengayaan' => ['tindak_lanjut', " AND t.jenis = 'pengayaan'"]] as $label => [$tabel, $syarat]) {
+            $sql = "SELECT m.nomor, t.nilai, COALESCE(t.dinilai_pada, t.dikumpulkan_pada) AS tanggal FROM $tabel t JOIN modul m ON m.id = t.modul_id
+                WHERE t.siswa_id = ? AND t.status = 'dikumpulkan' AND t.nilai IS NOT NULL" . $syarat;
+            foreach (DB::semua($sql, [$siswaId]) as $r) {
+                if ($r['tanggal']) {
+                    $baris[] = ['nomor' => (int) $r['nomor'], 'label' => $label, 'nilai' => (int) $r['nilai'], 'tanggal' => (string) $r['tanggal']];
+                }
+            }
+        }
+        usort($baris, fn($a, $b) => [$a['nomor'], $a['tanggal']] <=> [$b['nomor'], $b['tanggal']]);
+        $kelompok = [];
+        foreach ($baris as $b) {
+            $minggu = min(3, intdiv((int) substr($b['tanggal'], 8, 2) - 1, 7));
+            $kelompok[substr($b['tanggal'], 0, 7)][$minggu][] = $b;
+        }
+        ksort($kelompok);
+        $hasil = [];
+        foreach ($kelompok as $bulan => $isi) {
+            $x = ['nama' => explode(' ', tgl_pendek($bulan . '-01'))[1] . ' ' . substr($bulan, 0, 4), 'minggu' => [], 'info' => []];
+            for ($i = 0; $i < 4; $i++) {
+                $n = $isi[$i] ?? [];
+                $x['minggu'][] = $n ? (int) round(array_sum(array_column($n, 'nilai')) / count($n)) : null;
+                $x['info'][] = self::asalNilai($n);
+            }
+            $hasil[] = $x;
+        }
+        return $hasil;
+    }
+
+    /** "Modul 5: Praktik 78, LKPD 82 · Modul 6: Praktik 84"; lebih dari 4 nilai diringkas agar tetap muat. */
+    private static function asalNilai(array $n): string
+    {
+        $modul = [];
+        foreach ($n as $b) {
+            $modul[$b['nomor']][] = $b['label'] . ' ' . $b['nilai'];
+        }
+        if (count($n) > 4) {
+            return count($n) . ' nilai dari Modul ' . implode(', ', array_keys($modul));
+        }
+        return implode(' · ', array_map(fn($no, $x) => 'Modul ' . $no . ': ' . implode(', ', $x), array_keys($modul), $modul));
+    }
+
     /** Boleh mengerjakan soal jenis ini? Remidi untuk yang belum tuntas, pengayaan untuk yang tuntas. Yang sudah mulai tetap boleh membuka. */
     public static function bolehTindak(array $n, string $jenis): bool
     {

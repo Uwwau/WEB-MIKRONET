@@ -6,9 +6,7 @@
   <aside class="auth-kiri">
     <div class="jar"><?= jaringan() ?></div>
     <a class="merek" href="<?= e(url('/')) ?>"><img src="<?= e(asset('img/logo.png')) ?>" alt=""><span><b>MIKRO-NET</b><small>TKJ SMK Negeri 1 Sawit</small></span></a>
-    <h1><?= e(meta('kiri') ?? 'Belajar jaringan jadi lebih nyata.') ?></h1>
-    <p>Media Interaktif dan Rancang Operasi Jaringan. Tiap modul punya empat langkah berurutan: materi, simulasi, praktikum, dan pengumpulan. Ada pretest serta post-test untuk mengukur kemajuanmu.</p>
-    <div class="kaki">MBKM SMKN 1 Sawit · Program Hibah Pembelajaran Berdampak</div>
+    <h1>Media Interaktif dan Rancang Operasi Jaringan</h1>
   </aside>
   <main class="auth-kanan">
     <div class="atas">
@@ -21,6 +19,7 @@
     </div>
   </main>
 </div>
+<?= View::bagian('partials/kaki') ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </body>
 </html>

@@ -32,8 +32,8 @@ final class TindakController extends Kontroler
     {
         [$m, $def, $n, $t] = $this->konteks($p, $jenis);
         $info = $jenis === 'remidi'
-            ? 'Nilai modulmu ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Kerjakan soal perbaikan ini. Nilai remidi dihitung paling tinggi ' . $n['kkm'] . ' (sama dengan KKM), dan nilaimu tidak akan turun.'
-            : 'Kamu sudah tuntas di modul ini. Soal pengayaan ini tantangan tambahan; nilainya dicatat terpisah dan tidak mengurangi nilai modulmu.';
+            ? 'Nilai modulmu ' . $n['awal'] . ', KKM ' . $n['kkm'] . '. Nilai remidi paling tinggi ' . $n['kkm'] . ' dan tidak menurunkan nilaimu.'
+            : 'Nilainya terpisah dan tidak mengurangi nilai modul.';
         $this->tampil('siswa/lembar', [
             'm' => $m, 'def' => $def, 'lb' => $t, 'langkah' => [], 'mode' => $jenis, 'dasar' => '/modul/' . $m['id'] . '/' . $jenis,
             'terkunci' => $t['status'] === 'dikumpulkan', 'ditutup' => false, 'info' => $t['status'] === 'dikumpulkan' ? '' : $info,

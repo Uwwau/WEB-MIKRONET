@@ -4,19 +4,19 @@ $sapa = $jam < 4 ? 'Selamat malam' : ($jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 
 $totalSiswa = array_sum(array_column($kartu, 'siswa'));
 $totalPerlu = array_sum(array_column($kartu, 'perluPraktik')) + array_sum(array_column($kartu, 'perluLkpd')) + array_sum(array_column($kartu, 'perluTindak'));
 $namaDepan = explode(' ', trim($pengguna['nama']))[0]; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => $sapa . ', ' . $namaDepan, 'sub' => $aktif ? 'Modul minggu ini: Modul ' . $aktif['nomor'] . ' · ' . $aktif['judul'] . ($aktif['tanggal'] ? ' (' . hari_id($aktif['tanggal'], true) . ')' : '') : 'Belum ada modul yang terbit.', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => $sapa . ', ' . $namaDepan, 'sub' => $aktif ? 'Modul ' . $aktif['nomor'] . ' · ' . $aktif['judul'] . ($aktif['tanggal'] ? ' (' . hari_id($aktif['tanggal'], true) . ')' : '') : 'Belum ada modul yang terbit.', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <div class="statistik statistik--3">
     <a class="stat stat--tautan" href="<?= e(url('/guru/kelas')) ?>" data-muncul><span class="ikon-kotak ikon-kotak--navy"><?= icon('users', 24) ?></span><div><b data-hitung="<?= $totalSiswa ?>"><?= $totalSiswa ?></b><small>siswa di <?= count($kartu) ?> kelas</small></div></a>
-    <a class="stat stat--tautan<?= $totalPerlu ? ' stat--kuning' : '' ?>" href="<?= e(url('/guru/penilaian')) ?>" data-muncul><span class="ikon-kotak ikon-kotak--kuning"><?= icon('clip', 24) ?></span><div><b data-hitung="<?= $totalPerlu ?>"><?= $totalPerlu ?></b><small><?= $totalPerlu ? 'tugas menunggu dinilai' : 'semua tugas sudah dinilai' ?></small></div></a>
-    <a class="stat stat--tautan" href="<?= e(url('/diskusi?status=belum')) ?>" data-muncul><span class="ikon-kotak ikon-kotak--hijau"><?= icon('chat', 24) ?></span><div><b data-hitung="<?= (int) $diskusiBelum ?>"><?= (int) $diskusiBelum ?></b><small><?= $diskusiBelum ? 'pertanyaan siswa belum dijawab' : 'semua pertanyaan diskusi sudah dijawab' ?></small></div></a>
+    <a class="stat stat--tautan<?= $totalPerlu ? ' stat--kuning' : '' ?>" href="<?= e(url('/guru/penilaian')) ?>" data-muncul><span class="ikon-kotak ikon-kotak--kuning"><?= icon('clip', 24) ?></span><div><b data-hitung="<?= $totalPerlu ?>"><?= $totalPerlu ?></b><small>tugas menunggu dinilai</small></div></a>
+    <a class="stat stat--tautan" href="<?= e(url('/diskusi?status=belum')) ?>" data-muncul><span class="ikon-kotak ikon-kotak--hijau"><?= icon('chat', 24) ?></span><div><b data-hitung="<?= (int) $diskusiBelum ?>"><?= (int) $diskusiBelum ?></b><small>pertanyaan belum dijawab</small></div></a>
   </div>
 
   <?php if (!$kartu): ?>
     <section class="card kosong-besar" data-muncul>
       <span class="ikon-kotak ikon-kotak--navy"><?= icon('users', 28) ?></span>
       <h2>Belum ada kelas</h2>
-      <p>Buat kelas, lalu bagikan kodenya ke siswa. Kalau kelasnya sudah dibuat guru lain, minta guru itu menambahkanmu sebagai guru pengajar.</p>
+      <p>Buat kelas, atau minta ditambahkan oleh guru pembuatnya.</p>
       <a class="btn btn--kuning" href="<?= e(url('/guru/kelas')) ?>">Buat kelas</a>
     </section>
   <?php else: ?>
@@ -32,11 +32,11 @@ $namaDepan = explode(' ', trim($pengguna['nama']))[0]; ?>
             <div class="kelas-kartu-kemajuan">
               <div class="baris"><span class="mini">Kemajuan Modul <?= (int) $aktif['nomor'] ?></span><b><?= (int) $c['rata'] ?>%</b></div>
               <div class="bar" aria-hidden="true"><i style="width:<?= (int) $c['rata'] ?>%"></i></div>
-              <p class="mini" style="margin:6px 0 0"><?= (int) $c['selesai'] ?> dari <?= (int) $c['siswa'] ?> siswa menyelesaikan semua langkah</p>
+              <p class="mini" style="margin:6px 0 0"><?= (int) $c['selesai'] ?> dari <?= (int) $c['siswa'] ?> siswa selesai</p>
             </div>
           <?php endif; ?>
           <ul class="kelas-kartu-tugas">
-            <li><span><?= icon('upload', 18) ?> Pengumpulan praktik perlu dinilai</span><b class="<?= $c['perluPraktik'] ? 'ada' : '' ?>"><?= (int) $c['perluPraktik'] ?></b></li>
+            <li><span><?= icon('upload', 18) ?> Praktik perlu dinilai</span><b class="<?= $c['perluPraktik'] ? 'ada' : '' ?>"><?= (int) $c['perluPraktik'] ?></b></li>
             <li><span><?= icon('edit', 18) ?> Uraian LKPD perlu dinilai</span><b class="<?= $c['perluLkpd'] ? 'ada' : '' ?>"><?= (int) $c['perluLkpd'] ?></b></li>
             <?php if ($c['perluTindak']): ?><li><span><?= icon('chart', 18) ?> <a href="<?= e(url('/guru/analisis' . $q)) ?>">Remidi/pengayaan perlu dinilai</a></span><b class="ada"><?= (int) $c['perluTindak'] ?></b></li><?php endif; ?>
           </ul>
@@ -59,8 +59,8 @@ $namaDepan = explode(' ', trim($pengguna['nama']))[0]; ?>
     <?php foreach ($kuis as $kz): ?>
       <a class="card pintasan-item" href="<?= e(url('/kelola/kuis')) ?>"><span class="ikon-kotak"><?= icon('edit', 22) ?></span><div><b>Atur <?= $kz['jenis'] === 'pretest' ? 'pretest' : 'post-test' ?></b><span class="mini">Status: <?= e(['draf' => 'draf (belum dibuka)', 'dibuka' => 'dibuka untuk siswa', 'ditutup' => 'ditutup'][$kz['status']] ?? $kz['status']) ?></span></div></a>
     <?php endforeach; ?>
-    <a class="card pintasan-item" href="<?= e(url('/kelola/kuis/hasil')) ?>"><span class="ikon-kotak ikon-kotak--hijau"><?= icon('award', 22) ?></span><div><b>Nilai pretest &amp; post-test</b><span class="mini">Skor per siswa, N-gain, unduh CSV</span></div></a>
-    <a class="card pintasan-item" href="<?= e(url('/kelola/modul')) ?>"><span class="ikon-kotak"><?= icon('layers', 22) ?></span><div><b>Kelola modul</b><span class="mini">Buka modul, unggah PDF materi</span></div></a>
-    <a class="card pintasan-item" href="<?= e(url('/guru/kelas')) ?>"><span class="ikon-kotak"><?= icon('users', 22) ?></span><div><b>Kode kelas &amp; guru</b><span class="mini">Bagikan kode, tambah guru pengajar</span></div></a>
+    <a class="card pintasan-item" href="<?= e(url('/kelola/kuis/hasil')) ?>"><span class="ikon-kotak ikon-kotak--hijau"><?= icon('award', 22) ?></span><div><b>Nilai pretest &amp; post-test</b></div></a>
+    <a class="card pintasan-item" href="<?= e(url('/kelola/modul')) ?>"><span class="ikon-kotak"><?= icon('layers', 22) ?></span><div><b>Kelola modul</b></div></a>
+    <a class="card pintasan-item" href="<?= e(url('/guru/kelas')) ?>"><span class="ikon-kotak"><?= icon('users', 22) ?></span><div><b>Kode kelas &amp; guru</b></div></a>
   </div>
 </div>

@@ -6,6 +6,9 @@ $aktif = function (string $href) use ($jalan): bool {
     if ($href === '/modul') {
         return str_starts_with($jalan, '/modul');
     }
+    if ($href === '/siswa' && str_starts_with($jalan, '/kuis/')) {
+        return true; // kuis dibuka dari beranda
+    }
     return $jalan === $href || (!in_array($href, ['/siswa', '/admin', '/guru'], true) && str_starts_with($jalan, $href . '/'));
 };
 ?><!doctype html>
@@ -30,6 +33,7 @@ $aktif = function (string $href) use ($jalan): bool {
         <div class="akun-panel" id="akun-panel">
           <div class="akun-info"><span class="avatar" aria-hidden="true"><?= e(inisial($pengguna['nama'])) ?></span><div><b><?= e($pengguna['nama']) ?></b><small><?= $kelasSaya ? e($kelasSaya['nama']) . ' · ' : '' ?><?= e(ucfirst($pengguna['peran'])) ?></small></div></div>
           <a href="<?= e(url('/akun/password')) ?>"><?= icon('lock', 18) ?>Ganti password</a>
+          <?php if ($pengguna['peran'] === 'siswa' && ($apk = AplikasiController::apk())): ?><a href="<?= e(url('/unduh/android')) ?>" download><?= icon('phone', 18) ?>Aplikasi Android · <?= (int) $apk['mb'] ?> MB</a><?php endif; ?>
           <form method="post" action="<?= e(url('/keluar')) ?>"><?= csrf_field() ?><button class="keluar" type="submit"><?= icon('back', 18) ?>Keluar</button></form>
         </div>
       </div>
@@ -45,6 +49,7 @@ $aktif = function (string $href) use ($jalan): bool {
   <?= View::bagian('partials/flash', ['toast' => true]) ?>
   <?= $isi ?>
 </main>
+<?= View::bagian('partials/kaki') ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 <?php foreach ((array) meta('skrip') as $s): ?><script src="<?= e(str_starts_with($s, 'http') ? $s : asset($s)) ?>" defer></script><?php endforeach; ?>
 </body>

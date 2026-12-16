@@ -78,10 +78,10 @@ API ini dipakai aplikasi mobile (Flutter) dan integrasi lain. Alamat dasarnya `h
 
 | Metode | Alamat | Keterangan |
 |---|---|---|
-| GET | `/api/v1/diskusi?modul={id}&status=&q=&hal=` | topik yang boleh dilihat (30 per halaman); `status`: `belum`/`selesai`/`saya`; balasan juga berisi `halaman`, `total`, dan `ruang` (pilihan ruang untuk menulis) |
+| GET | `/api/v1/diskusi?modul={id}&status=&q=&hal=` | topik yang boleh dilihat (30 per halaman); `status`: `belum` (pertanyaan siswa yang belum dijawab guru)/`selesai`/`saya`; balasan juga berisi `halaman`, `total`, dan `ruang` (pilihan ruang untuk menulis) |
 | POST | `/api/v1/diskusi` | `{judul (≥5), isi (≥5), ruang: "umum" atau id kelas, modul_id?}` → `201`; `429` bila terlalu sering mengirim |
-| GET | `/api/v1/diskusi/{id}` | topik + `balasan[]` (jawaban terpilih paling atas) |
-| POST | `/api/v1/diskusi/{id}/balas` | `{isi (≥2)}` → `201`; peserta topik lain otomatis mendapat notifikasi |
+| GET | `/api/v1/diskusi/{id}` | topik + `balasan[]` (jawaban terpilih paling atas); tiap balasan punya `balas_ke`: `null` atau `{id, nama}` |
+| POST | `/api/v1/diskusi/{id}/balas` | `{isi (≥2), balas_ke?: id balasan di topik ini}` → `201`; `422` bila `balas_ke` bukan dari topik ini; peserta topik lain otomatis mendapat notifikasi |
 | POST | `/api/v1/diskusi/{id}/ikut` | "Saya juga ingin tahu", tekan lagi untuk berhenti → `{ikut: true/false}`; `409` untuk penulis topik |
 | GET | `/api/v1/notifikasi?sejak={id}` | notifikasi yang id-nya > `sejak` (maks. 50, terbaru dulu) + `belum_dibaca` |
 | PATCH | `/api/v1/notifikasi/{id}` | tandai satu notifikasi dibaca → `204` |

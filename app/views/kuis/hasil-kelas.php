@@ -1,7 +1,7 @@
 <?php meta('judul', 'Hasil kuis');
 $f = fn($v) => $v === null ? '–' : number_format((float) $v, 0);
 $g = fn($v) => $v === null ? '–' : number_format((float) $v, 2, ',', ''); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Kuis', 'judul' => 'Hasil pretest dan post-test', 'sub' => 'Bandingkan skor sebelum dan sesudah belajar. N-gain menunjukkan seberapa banyak ruang untuk naik yang benar-benar terisi.', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Hasil pretest dan post-test', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <?php if (in_array($pengguna['peran'], ['guru', 'admin'], true)): ?><nav class="tab tab--atas" aria-label="Jenis nilai"><a href="<?= e(url('/guru/penilaian' . ($pilih ? '?k=' . $pilih['id'] : ''))) ?>">Praktikum &amp; LKPD</a><a href="<?= e(url('/kelola/kuis/hasil' . ($pilih ? '?k=' . $pilih['id'] : ''))) ?>" aria-current="page">Pretest &amp; post-test</a></nav><?php endif; ?>
   <section class="card" style="margin-bottom:22px">
@@ -11,7 +11,7 @@ $g = fn($v) => $v === null ? '–' : number_format((float) $v, 2, ',', ''); ?>
       <?php if ($pilih): ?><a class="btn btn--garis" href="<?= e(url('/kelola/kuis/hasil.csv?k=' . (int) $pilih['id'])) ?>">Unduh CSV</a><?php endif; ?>
     </form>
   </section>
-  <?php if (!$pilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas dulu di menu Kelas, lalu bagikan kodenya ke siswa.</p></section><?php else: ?>
+  <?php if (!$pilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas di menu Kelas.</p></section><?php else: ?>
   <div class="statistik">
     <div class="stat" data-muncul><span class="ikon-kotak"><?= icon('edit', 24) ?></span><div><b><?= $f($rekap['rata_pre']) ?></b><small>rata-rata pretest (<?= (int) $rekap['n_pre'] ?> siswa)</small></div></div>
     <div class="stat" data-muncul><span class="ikon-kotak ikon-kotak--kuning"><?= icon('edit', 24) ?></span><div><b><?= $f($rekap['rata_post']) ?></b><small>rata-rata post-test (<?= (int) $rekap['n_post'] ?> siswa)</small></div></div>
@@ -40,8 +40,8 @@ $g = fn($v) => $v === null ? '–' : number_format((float) $v, 2, ',', ''); ?>
           <form method="post" action="<?= e(url('/kelola/kuis/percobaan/' . $b[$sisi . '_id'] . '/reset')) ?>" data-konfirmasi="Reset <?= e($nama) ?> milik <?= e($b['nama']) ?>? Jawaban dan skornya dihapus, lalu ia bisa mengerjakan dari awal." data-ya="Reset"><?= csrf_field() ?><input type="hidden" name="k" value="<?= (int) $pilih['id'] ?>"><button class="btn btn--garis btn--kecil" type="submit">Reset <?= e($nama) ?><span class="sr"> <?= e($b['nama']) ?></span></button></form>
         <?php endif; endforeach; ?></td></tr>
     <?php endforeach; ?>
-    <?php if (!$rekap['baris']): ?><tr><td colspan="5" class="kosong">Belum ada siswa di kelas ini.</td></tr><?php endif; ?>
+    <?php if (!$rekap['baris']): ?><tr><td colspan="5" class="kosong">Belum ada siswa.</td></tr><?php endif; ?>
   </tbody></table></div>
-  <p class="hint">N-gain = (post − pre) / (100 − pre). Kategori: Tinggi ≥ 0,70 · Sedang 0,30 sampai 0,69 · Rendah &lt; 0,30. Siswa yang pretest-nya 100 tidak dihitung karena tidak ada ruang naik.</p>
+  <p class="hint">N-gain = (post − pre) / (100 − pre). Kategori: Tinggi ≥ 0,70 · Sedang 0,30 sampai 0,69 · Rendah &lt; 0,30.</p>
   <?php endif; ?>
 </div>

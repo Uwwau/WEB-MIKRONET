@@ -6,13 +6,13 @@ foreach ($baris as $r) { foreach ($r['langkah'] as $k => $st) { if ($st === 'sel
 $n = count($baris);
 $simbol = ['selesai' => ['✓', 'Selesai'], 'berjalan' => ['◐', 'Sedang dikerjakan'], 'belum' => ['–', 'Belum'], 'terkunci' => ['–', 'Belum'], 'segera' => ['·', 'Belum tersedia']];
 $q = $kelas && $m ? '?k=' . $kelas['id'] . '&m=' . $m['id'] : ''; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Kemajuan siswa', 'sub' => 'Pantau langkah tiap siswa di satu modul: siapa yang sudah selesai, siapa yang masih tertinggal.', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Kemajuan siswa', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <section class="card" style="margin-bottom:22px">
     <?= View::bagian('partials/pemilih-guru', ['aksi' => '/guru/kemajuan', 'daftar' => $daftar, 'modul' => $modul, 'kelas' => $kelas, 'm' => $m]) ?>
     <?php if ($kelas && $m && $adaLembar): ?><div style="margin-top:16px"><?= View::bagian('partials/lkpd-akses', ['kelas' => $kelas, 'm' => $m, 'buka' => $lkpdBuka, 'kembali' => '/guru/kemajuan' . $q]) ?></div><?php endif; ?>
   </section>
-  <?php if (!$kelas): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas dulu di menu <a href="<?= e(url('/guru/kelas')) ?>">Kelas</a>.</p></section>
+  <?php if (!$kelas): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas di menu <a href="<?= e(url('/guru/kelas')) ?>">Kelas</a>.</p></section>
   <?php elseif (!$m): ?><section class="card"><h2>Belum ada modul terbit</h2><p style="margin:0">Terbitkan modul di menu <a href="<?= e(url('/kelola/modul')) ?>">Modul</a>.</p></section>
   <?php else: ?>
     <div class="langkah-ringkas" data-muncul>
@@ -33,7 +33,7 @@ $q = $kelas && $m ? '?k=' . $kelas['id'] . '&m=' . $m['id'] : ''; ?>
           <td data-label="Nilai LKPD" class="tengah"><?php $lb = $r['lembar']; if ($lb && $lb['status'] === 'dikumpulkan'): ?><a href="<?= e(url('/guru/lkpd/' . $lb['id'])) ?>"><?= $lb['nilai'] !== null ? '<span class="nilai-angka">' . (int) $lb['nilai'] . '</span>' : 'Nilai uraian' ?></a><?php else: ?><span class="mini">–</span><?php endif; ?></td>
           <td data-label="Total" class="tengah"><span class="persen-pil<?= $r['persen'] === 100 ? ' persen-pil--penuh' : '' ?>"><?= (int) $r['persen'] ?>%</span></td></tr>
       <?php endforeach; ?>
-      <?php if (!$baris): ?><tr><td colspan="<?= count($kunciLangkah) + 4 ?>" class="kosong">Belum ada siswa di kelas ini. Bagikan kode kelas dari menu Kelas.</td></tr><?php endif; ?>
+      <?php if (!$baris): ?><tr><td colspan="<?= count($kunciLangkah) + 4 ?>" class="kosong">Belum ada siswa.</td></tr><?php endif; ?>
     </tbody></table></div>
     <ul class="kemajuan-hp">
       <?php $hurufL = ['materi' => 'M', 'simulasi' => 'S', 'praktikum' => 'P', 'lkpd' => 'K', 'lembar' => 'L', 'refleksi' => 'R'];

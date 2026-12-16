@@ -11,6 +11,7 @@ final class Diskusi
         (SELECT COUNT(*) FROM diskusi_balasan b WHERE b.topik_id = t.id) AS jumlah_balasan,
         (SELECT COUNT(*) FROM diskusi_ikut i WHERE i.topik_id = t.id) AS jumlah_ikut,
         (SELECT COUNT(*) FROM diskusi_balasan b JOIN users ub ON ub.id = b.penulis_id WHERE b.topik_id = t.id AND ub.peran IN ('guru','admin')) AS balasan_guru,
+        (SELECT COUNT(*) FROM diskusi_balasan b WHERE b.topik_id = t.id AND b.penulis_id <> t.penulis_id) AS balasan_lain,
         (SELECT COUNT(*) FROM diskusi_ikut i WHERE i.topik_id = t.id AND i.pengguna_id = ?) AS saya_ikut";
     private const DARI = ' FROM diskusi_topik t JOIN users u ON u.id = t.penulis_id LEFT JOIN kelas k ON k.id = t.kelas_id LEFT JOIN modul m ON m.id = t.modul_id';
 
@@ -49,7 +50,7 @@ final class Diskusi
 
     /**
      * Daftar topik yang boleh dilihat, dengan saringan:
-     * ruang '' (semua yang boleh) | 'umum' (semua kelas) | id kelas; modul '' | 'umum' | id modul; status '' | 'belum' (belum dijawab guru) | 'selesai' | 'saya'; cari teks.
+     * ruang '' (semua yang boleh) | 'umum' (semua kelas) | id kelas; modul '' | 'umum' | id modul; status '' | 'belum' (pertanyaan siswa yang belum dijawab guru) | 'selesai' | 'saya'; cari teks.
      */
     public static function daftar(array $u, array $f, int $hal = 1): array
     {
@@ -73,7 +74,7 @@ final class Diskusi
             $p[] = (int) $f['modul'];
         }
         $w[] = match ($f['status'] ?? '') {
-            'belum' => "t.selesai = 0 AND NOT EXISTS (SELECT 1 FROM diskusi_balasan b JOIN users ub ON ub.id = b.penulis_id WHERE b.topik_id = t.id AND ub.peran IN ('guru','admin'))",
+            'belum' => "u.peran = 'siswa' AND t.selesai = 0 AND NOT EXISTS (SELECT 1 FROM diskusi_balasan b JOIN users ub ON ub.id = b.penulis_id WHERE b.topik_id = t.id AND ub.peran IN ('guru','admin'))",
             'selesai' => 't.selesai = 1',
             'saya' => '(t.penulis_id = ? OR EXISTS (SELECT 1 FROM diskusi_ikut i WHERE i.topik_id = t.id AND i.pengguna_id = ?))',
             default => '1 = 1',
@@ -94,6 +95,35 @@ final class Diskusi
         return ['baris' => $baris, 'total' => $total];
     }
 
+    /** Keadaan topik untuk label: umum (tulisan guru = pengumuman) | selesai | guru (dijawab guru) | teman (dibalas siswa lain) | belum. */
+    public static function status(array $t): string
+    {
+        return match (true) {
+            in_array($t['penulis_peran'], ['guru', 'admin'], true) => 'umum',
+            (int) $t['selesai'] === 1 => 'selesai',
+            (int) $t['balasan_guru'] > 0 => 'guru',
+            (int) $t['balasan_lain'] > 0 => 'teman',
+            default => 'belum',
+        };
+    }
+
+    /** Satu balasan untuk cuplikan tiap topik di daftar: jawaban terpilih, lalu balasan guru, lalu balasan teman. Kunci = id topik. */
+    public static function cuplikan(array $topik): array
+    {
+        if (!$topik) {
+            return [];
+        }
+        $id = array_map(fn($t) => (int) $t['id'], $topik);
+        $baris = DB::semua(
+            "SELECT b.topik_id, b.isi, u.nama AS penulis_nama, u.peran AS penulis_peran FROM diskusi_topik t JOIN diskusi_balasan b ON b.id = (
+                SELECT x.id FROM diskusi_balasan x JOIN users xu ON xu.id = x.penulis_id WHERE x.topik_id = t.id AND x.penulis_id <> t.penulis_id
+                ORDER BY x.terpilih DESC, CASE WHEN xu.peran = 'siswa' THEN 1 ELSE 0 END, x.id LIMIT 1)
+             JOIN users u ON u.id = b.penulis_id WHERE t.id IN (" . implode(',', array_fill(0, count($id), '?')) . ')',
+            $id
+        );
+        return array_column($baris, null, 'topik_id');
+    }
+
     public static function topik(int $id, int $penggunaId): ?array
     {
         return DB::satu('SELECT ' . self::KOLOM . self::DARI . ' WHERE t.id = ?', [$penggunaId, $id]);
@@ -102,7 +132,8 @@ final class Diskusi
     public static function balasan(int $topikId): array
     {
         return DB::semua(
-            'SELECT b.*, u.nama AS penulis_nama, u.peran AS penulis_peran, k.nama AS kelas_nama FROM diskusi_balasan b JOIN users u ON u.id = b.penulis_id
+            'SELECT b.*, u.nama AS penulis_nama, u.peran AS penulis_peran, k.nama AS kelas_nama, ku.nama AS balas_nama FROM diskusi_balasan b JOIN users u ON u.id = b.penulis_id
+             LEFT JOIN diskusi_balasan kb ON kb.id = b.balas_ke LEFT JOIN users ku ON ku.id = kb.penulis_id
              LEFT JOIN kelas_anggota a ON a.siswa_id = u.id LEFT JOIN kelas k ON k.id = a.kelas_id WHERE b.topik_id = ? ORDER BY b.terpilih DESC, b.id',
             [$topikId]
         );
@@ -130,9 +161,10 @@ final class Diskusi
         );
     }
 
-    public static function balas(int $topikId, int $uid, string $isi): int
+    /** $balasKe = id balasan lain di topik yang sama, atau null untuk membalas topiknya. */
+    public static function balas(int $topikId, int $uid, string $isi, ?int $balasKe = null): int
     {
-        $id = DB::sisip('INSERT INTO diskusi_balasan (topik_id, penulis_id, isi, terpilih, dibuat_pada) VALUES (?, ?, ?, 0, ?)', [$topikId, $uid, $isi, sekarang()]);
+        $id = DB::sisip('INSERT INTO diskusi_balasan (topik_id, balas_ke, penulis_id, isi, terpilih, dibuat_pada) VALUES (?, ?, ?, ?, 0, ?)', [$topikId, $balasKe, $uid, $isi, sekarang()]);
         DB::jalankan('UPDATE diskusi_topik SET aktivitas_pada = ? WHERE id = ?', [sekarang(), $topikId]);
         Notifikasi::balasanBaru($topikId, $uid, $isi);
         return $id;

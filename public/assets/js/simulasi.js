@@ -36,11 +36,19 @@
     if (!d || d.type !== 'mikronet:hasil') return;
     var skor = parseInt(d.skor, 10), maks = parseInt(d.skorMaks, 10);
     if (!(maks > 0) || !(skor >= 0) || skor > maks) return;
+    kirimSkor(skor, maks);
+  });
+  var tundaSkor = null;
+  function kirimSkor(skor, maks) {
+    clearTimeout(tundaSkor);
     window.MIKRO.kirimUrl(url, { skor: skor, skorMaks: maks }).then(function (r) {
       if (status) status.textContent = r.ok ? 'Skor tercatat: ' + skor + ' / ' + maks : (r.pesan || 'Skor gagal dicatat.');
       if (r.ok) buka();
+    }).catch(function () {
+      if (status) status.textContent = 'Skor belum tercatat. Jangan tutup halaman, mencoba lagi…';
+      tundaSkor = setTimeout(function () { kirimSkor(skor, maks); }, 4000);
     });
-  });
+  }
   // Layar penuh: pakai Fullscreen API bila ada; kalau tidak (mis. iPhone), pakai mode fokus yang menutupi seluruh layar.
   var bungkus = document.getElementById('bingkai-bungkus'), penuh = document.getElementById('game-penuh'), tutup = document.getElementById('game-tutup');
   function modeFokus(on) { bungkus.classList.toggle('layar-penuh', on); document.documentElement.classList.toggle('kunci-gulir', on); }
@@ -61,6 +69,7 @@
   }
   var tombol = document.getElementById('game-selesai');
   if (tombol) tombol.addEventListener('click', function () {
-    window.MIKRO.kirimUrl(url, { selesai: true }).then(function (r) { if (r.ok) { buka(); if (status) status.textContent = 'Simulasi ditandai selesai'; } });
+    window.MIKRO.kirimUrl(url, { selesai: true }).then(function (r) { if (r.ok) { buka(); if (status) status.textContent = 'Simulasi ditandai selesai'; } else if (status) status.textContent = r.pesan || 'Gagal menyimpan.'; })
+      .catch(function () { if (status) status.textContent = 'Gagal menyimpan. Periksa koneksi, lalu tekan lagi.'; });
   });
 })();

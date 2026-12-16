@@ -191,7 +191,7 @@
     akar.appendChild(grup('Informasi praktikum', [judul, sub, durasi, tujuan, alat]));
     akar.appendChild(grup('Dasar teori singkat', [teori]));
     akar.appendChild(grup('Topologi dan skema IP (opsional)', [tpGambar, tpAlt, tpTabel, tpCat]));
-    akar.appendChild(grup('Tahap dan langkah', [tahap, tg], { ket: 'Siswa melihat langkah satu per satu. Klik judul untuk membuka atau menutup.' }));
+    akar.appendChild(grup('Tahap dan langkah', [tahap, tg], {}));
     akar.appendChild(grup('Tantangan dan troubleshooting', [tantangan, masalah]));
     return function () {
       var t = tpTabel.ambil() || {};
@@ -264,8 +264,8 @@
           opsiW.push({ r: r, t: t });
         })(i);
       }
-      if (kunciSoal) wadahOpsi.appendChild(el('div', { kelas: 'hint', teks: 'Kunci dan jumlah pilihan terkunci karena soal ini sudah dijawab siswa. Teks pilihan boleh dirapikan.' }));
-      var bahas = teks('Pembahasan (tampil setelah siswa mengumpulkan)', s.bahas, { baris: 2, maks: 1500 }), topik = teks('Topik', s.topik, { maks: 60, contoh: 'Subnetting', hint: 'Dipakai untuk analisis kelemahan siswa per topik.' });
+      if (kunciSoal) wadahOpsi.appendChild(el('div', { kelas: 'hint', teks: 'Kunci dan jumlah pilihan terkunci karena sudah dijawab siswa.' }));
+      var bahas = teks('Pembahasan (tampil setelah siswa mengumpulkan)', s.bahas, { baris: 2, maks: 1500 }), topik = teks('Topik', s.topik, { maks: 60, contoh: 'Subnetting', hint: 'Untuk analisis per topik.' });
       return { el: el('div', {}, [soal.el, wadahOpsi, bahas.el, topik.el]), ambil: function () {
         var kunci = -1, opsi = opsiW.map(function (o, i) { if (o.r.checked) kunci = i; return o.t.value.trim(); });
         while (opsi.length > (kunciSoal ? (s.opsi || []).length : 2) && opsi[opsi.length - 1] === '') opsi.pop();
@@ -285,17 +285,17 @@
     var uraian = daftarUlang('', d.uraian, urW, { tambah: 'Tambah soal uraian', awalan: 'Uraian', ringkas: function (x) { return x.soal + ' (' + x.maks + ')'; }, baru: function () { return { id: 'u' + (++maxNo), maks: 10 }; },
       terkunci: function (asal) { return KUNCI.terkumpul && asal && asal.id && asliUr[asal.id]; }, berubah: function () { setTimeout(hitung); } });
     poin.kontrol.addEventListener('input', hitung);
-    function hitung() { if (hanyaPg) { total.textContent = pg.jumlah() + ' soal. Hasil siswa: di bawah 60% benar = perlu kartu bantuan, semua benar = siap tantangan.'; return; } var t = pg.jumlah() * (poin.ambil() || 0) + uraian.ambil().reduce(function (a, u) { return a + (u.maks || 0); }, 0); total.textContent = 'Skor maksimal: ' + pg.jumlah() + ' PG × ' + poin.ambil() + ' + uraian = ' + t + (t === 100 ? '' : ' (nilai tetap dihitung menjadi skala 100).'); }
+    function hitung() { if (hanyaPg) { total.textContent = pg.jumlah() + ' soal'; return; } var t = pg.jumlah() * (poin.ambil() || 0) + uraian.ambil().reduce(function (a, u) { return a + (u.maks || 0); }, 0); total.textContent = 'Skor maksimal: ' + pg.jumlah() + ' PG × ' + poin.ambil() + ' + uraian = ' + t + (t === 100 ? '' : ' (nilai tetap dihitung menjadi skala 100).'); }
     akar.appendChild(grup('Informasi', hanyaPg ? [judul, petunjuk, total] : [judul, petunjuk, tujuan, poin, total]));
-    akar.appendChild(grup('Pilihan ganda', [pg], { ket: hanyaPg ? 'Isi 3 sampai 10 soal singkat (disarankan 5). Dinilai otomatis.' : 'Dinilai otomatis saat siswa mengumpulkan.' }));
-    if (!hanyaPg) akar.appendChild(grup('Uraian', [uraian], { ket: 'Dinilai guru di halaman Penilaian.' }));
+    akar.appendChild(grup('Pilihan ganda', [pg], { ket: hanyaPg ? '3 sampai 10 soal, dinilai otomatis.' : 'Dinilai otomatis.' }));
+    if (!hanyaPg) akar.appendChild(grup('Uraian', [uraian], { ket: 'Dinilai guru.' }));
     hitung();
     return function () { return { judul: judul.ambil(), petunjuk: petunjuk.ambil(), tujuan: tujuan.ambil(), poin_pg: poin.ambil(), pg: pg.ambil(), uraian: uraian.ambil() }; };
   }
 
   /* ---------- REFLEKSI ---------- */
   function editorRefleksi(d) {
-    var q = baris('Pertanyaan khusus modul', (d && d.pertanyaan) || [], { baris: 5, hint: 'Satu pertanyaan per baris (maksimal 10). Pertanyaan umum (seberapa paham, hal penting, yang membingungkan) selalu ada.' });
+    var q = baris('Pertanyaan khusus modul', (d && d.pertanyaan) || [], { baris: 5, hint: 'Satu pertanyaan per baris, maksimal 10. Pertanyaan umum selalu ada.' });
     akar.appendChild(grup('Pertanyaan refleksi', [q]));
     return function () { return { pertanyaan: q.ambil() }; };
   }

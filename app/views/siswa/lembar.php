@@ -7,16 +7,18 @@ $jaw = $lb['jawaban_arr'];
 $huruf = 'abcde';
 $benar = Lembar::jumlahBenar($def, $jaw);
 $poin = Lembar::poinPg($def);
-$jPg = count($def['pg'] ?? []); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ' · ' . ($langkahan ? 'LKPD 5 dari 6' : $label), 'judul' => $def['judul'] ?? $label, 'sub' => $def['petunjuk'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']]] + ($langkahan ? ['jejak' => $langkah, 'aktif' => 'lembar'] : [])) ?>
+$jPg = count($def['pg'] ?? []);
+// Soal yang ditambah guru setelah siswa mengumpulkan tidak ikut dihitung di skor.
+$jPgIkut = count(array_intersect_key($jaw, array_flip(array_column($def['pg'] ?? [], 'id')))); ?>
+<?= View::bagian('partials/kepala', ['konteks' => $langkahan ? '' : $label, 'judul' => $def['judul'] ?? $label, 'sub' => $def['petunjuk'] ?? '', 'kembali' => ['/modul/' . $m['id'], 'Modul ' . $m['nomor']]] + ($langkahan ? ['jejak' => $langkah, 'aktif' => 'lembar'] : [])) ?>
 <div class="isi isi--sempit">
 <?php if (!empty($info)): ?><div class="flash flash--info" style="position:static;margin-bottom:16px"><?= e($info) ?></div><?php endif; ?>
 <?php if ($terkunci): ?>
   <section class="card" style="margin-bottom:16px">
     <h2>Hasilmu</h2>
     <div class="hasil-lembar">
-      <?php if ($jPg): ?><div><span class="mini">Pilihan ganda (otomatis)</span><b class="mono"><?= (int) $lb['skor_pg'] ?> / <?= $jPg * $poin ?></b><span class="mini"><?= $benar ?> dari <?= $jPg ?> benar</span></div><?php endif; ?>
-      <?php if (!empty($def['uraian'])): ?><div><span class="mini">Uraian (dinilai guru)</span><?php if ($lb['nilai'] !== null): ?><b class="mono"><?= (int) array_sum($lb['skor_uraian_arr']) ?> / <?= Lembar::maksUntuk($def, $jaw) - $jPg * $poin ?></b><?php else: ?><b>Menunggu</b><span class="mini">Gurumu belum menilai</span><?php endif; ?></div><?php endif; ?>
+      <?php if ($jPg): ?><div><span class="mini">Pilihan ganda (otomatis)</span><b class="mono"><?= (int) $lb['skor_pg'] ?> / <?= $jPgIkut * $poin ?></b><span class="mini"><?= $benar ?> dari <?= $jPgIkut ?> benar</span></div><?php endif; ?>
+      <?php if (!empty($def['uraian'])): ?><div><span class="mini">Uraian (dinilai guru)</span><?php if ($lb['nilai'] !== null): ?><b class="mono"><?= (int) array_sum($lb['skor_uraian_arr']) ?> / <?= Lembar::maksUntuk($def, $jaw) - $jPgIkut * $poin ?></b><?php else: ?><b>Menunggu</b><span class="mini">Gurumu belum menilai</span><?php endif; ?></div><?php endif; ?>
       <div class="hasil-total"><span class="mini">Nilai <?= e($label) ?></span><b class="mono"><?= $lb['nilai'] !== null ? (int) $lb['nilai'] : '–' ?></b><?php if ($lb['nilai'] !== null): ?><span class="mini"><?= e(kategori_nilai((int) $lb['nilai'])) ?></span><?php endif; ?></div>
     </div>
     <?php if ($lb['catatan']): ?><div class="flash flash--info" style="margin:12px 0 0">Catatan dari gurumu: <?= e($lb['catatan']) ?></div><?php endif; ?>
@@ -44,7 +46,7 @@ $jPg = count($def['pg'] ?? []); ?>
     <?php foreach ($def['uraian'] as $i => $s): ?>
       <div class="butir">
         <span class="label"><?= nl2br(e($s['soal'])) ?></span>
-        <div class="jawaban-teks"><?= array_key_exists($s['id'], $jaw) ? e($jaw[$s['id']]) : '<span class="mini">Soal ini ditambahkan setelah kamu mengumpulkan, jadi tidak dinilai.</span>' ?></div>
+        <div class="jawaban-teks"><?= array_key_exists($s['id'], $jaw) ? e($jaw[$s['id']]) : '<span class="mini">Soal tambahan, tidak dinilai.</span>' ?></div>
         <?php if ($lb['nilai'] !== null): ?><p class="mini" style="margin:6px 0 0">Skor: <b><?= (int) ($lb['skor_uraian_arr'][$i] ?? 0) ?></b> / <?= (int) ($s['maks'] ?? 10) ?></p><?php endif; ?>
         <details class="contoh-jawab"><summary>Lihat contoh jawaban</summary><p><?= nl2br(e($s['kunci'] ?? '')) ?></p></details>
       </div>
@@ -55,7 +57,6 @@ $jPg = count($def['pg'] ?? []); ?>
   <section class="card lkpd-tutup">
     <span class="ikon-kotak ikon-kotak--kuning" aria-hidden="true"><?= icon('lock', 26) ?></span>
     <div><h2>LKPD sedang ditutup gurumu</h2>
-      <p>Soal LKPD akan muncul di sini setelah gurumu membukanya. Sambil menunggu, kamu bisa mengulang materi atau mengerjakan langkah lain.</p>
       <a class="btn btn--garis btn--kecil" href="<?= e(url('/modul/' . $m['id'])) ?>">Kembali ke Modul <?= (int) $m['nomor'] ?></a></div>
   </section>
 <?php else: ?>
@@ -65,7 +66,7 @@ $jPg = count($def['pg'] ?? []); ?>
     <?php if ($jPg): ?>
     <section class="card lkpd-bagian">
       <h2>A. Pilihan ganda</h2>
-      <p class="mini">Pilih satu jawaban yang paling tepat. Dinilai otomatis setelah dikumpulkan (<?= $poin ?> poin per soal).</p>
+      <p class="mini"><?= $poin ?> poin per soal</p>
       <?php foreach ($def['pg'] ?? [] as $s): $id = $s['id']; $pilih = (string) ($jaw[$id] ?? ''); ?>
         <div class="butir">
           <span class="label" id="lbl-<?= e($id) ?>"><?= e($s['soal']) ?> <span class="wajib" aria-label="wajib">*</span></span>
@@ -77,7 +78,7 @@ $jPg = count($def['pg'] ?? []); ?>
     <?php if (!empty($def['uraian'])): ?>
     <section class="card lkpd-bagian">
       <h2><?= $jPg ? 'B. ' : '' ?>Uraian</h2>
-      <p class="mini">Jawab dengan kalimatmu sendiri, jelas dan runtut. Tunjukkan langkah hitungan bila perlu. Dinilai gurumu.</p>
+      <p class="mini">Tunjukkan langkah hitungannya.</p>
       <?php foreach ($def['uraian'] as $s): $id = $s['id']; ?>
         <div class="butir">
           <label for="b-<?= e($id) ?>"><?= nl2br(e($s['soal'])) ?> <span class="wajib" aria-label="wajib">*</span></label>

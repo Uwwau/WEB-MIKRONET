@@ -3,7 +3,7 @@ $bawaanPdf = is_file(ROOT . '/database/content/materi-p' . (int) $m['nomor'] . '
 $adaPpt = is_file(ROOT . '/database/content/materi-p' . (int) $m['nomor'] . '.pptx');
 $adaVideo = is_file(ROOT . '/public/assets/video/materi-p' . (int) $m['nomor'] . '.mp4');
 $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Modul ' . $m['nomor'], 'judul' => $m['judul'], 'kembali' => ['/kelola/modul', 'Semua modul']]) ?>
+<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'], 'judul' => $m['judul'], 'kembali' => ['/kelola/modul', 'Semua modul']]) ?>
 <div class="isi"><div class="kolom">
   <div>
   <section class="card"><h2>Informasi modul</h2>
@@ -15,17 +15,16 @@ $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
         <div class="field"><label for="tanggal">Tanggal pertemuan</label><input class="input" id="tanggal" name="tanggal" type="date" value="<?= e($m['tanggal']) ?>"></div>
         <div class="field"><label for="status">Status</label><select class="input" id="status" name="status"><?php foreach (['terbit' => 'Terbit (siswa bisa buka)', 'segera' => 'Segera (terlihat, belum bisa dibuka)', 'terkunci' => 'Terkunci'] as $k => $v): ?><option value="<?= e($k) ?>" <?= $m['status'] === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></div>
       </div>
-      <div class="field"><label for="game_folder">Simulasi</label><select class="input" id="game_folder" name="game_folder" aria-describedby="game-hint"><option value="">Tidak ada simulasi</option><?php foreach ($games as $g): ?><option value="<?= e($g) ?>" <?= $m['game_folder'] === $g ? 'selected' : '' ?>><?= e($g) ?></option><?php endforeach; ?></select><div class="hint" id="game-hint">Daftar simulasi yang terpasang. Admin memasang simulasi baru (ZIP) di <a href="<?= e(url('/kelola/simulasi')) ?>">Kelola simulasi</a>.</div></div>
-      <div class="field"><label for="video_url">Link video penjelasan (opsional)</label><input class="input" id="video_url" name="video_url" type="url" inputmode="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=…" value="<?= e((string) ($m['video_url'] ?? '')) ?>" aria-describedby="video-hint"><div class="hint" id="video-hint">Tampil di langkah Materi, di atas slide. Link YouTube langsung diputar di halaman; link lain ditampilkan sebagai tautan.<?= $adaVideo ? ' Modul ini juga sudah punya video animasi bawaan.' : '' ?></div></div>
+      <div class="field"><label for="game_folder">Simulasi</label><select class="input" id="game_folder" name="game_folder" aria-describedby="game-hint"><option value="">Tidak ada simulasi</option><?php foreach ($games as $g): ?><option value="<?= e($g) ?>" <?= $m['game_folder'] === $g ? 'selected' : '' ?>><?= e($g) ?></option><?php endforeach; ?></select><div class="hint" id="game-hint"><a href="<?= e(url('/kelola/simulasi')) ?>">Kelola simulasi</a></div></div>
+      <div class="field"><label for="video_url">Link video penjelasan (opsional)</label><input class="input" id="video_url" name="video_url" type="url" inputmode="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=…" value="<?= e((string) ($m['video_url'] ?? '')) ?>" aria-describedby="video-hint"><div class="hint" id="video-hint">Tampil di atas slide materi.<?= $adaVideo ? ' Video bawaan sudah ada.' : '' ?></div></div>
       <button class="btn btn--utama" type="submit">Simpan informasi</button>
     </form></section>
 
   <section class="card isi-modul"><h2>Isi langkah modul</h2>
-    <p class="mini">Ubah isi tanpa koding. Isi bawaan bisa langsung diedit; setiap perubahan dicatat dan versi lama bisa dipulihkan.</p>
     <ul class="daftar-isi">
       <?php foreach (Konten::JENIS as $j => $info): $st = Konten::info($m, $j); ?>
         <li>
-          <div><b><?= e($info['nama']) ?></b><span class="mini"><?= e($info['ket']) ?></span>
+          <div><b><?= e($info['nama']) ?></b>
             <span class="mini"><?php if ($st['sumber'] === 'db' && $st['kosong']): ?><span class="lencana lencana--grey">Dikosongkan</span><?php elseif ($st['sumber'] === 'db'): ?><span class="lencana lencana--ok">Diubah</span> <?= e($st['oleh'] ?? '-') ?>, <?= e(tgl_pendek($st['pada'])) ?><?php elseif ($st['sumber'] === 'berkas'): ?><span class="lencana lencana--ok">Isi bawaan</span><?php else: ?><span class="lencana lencana--grey">Belum ada</span><?php endif; ?></span></div>
           <a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/modul/' . $m['id'] . '/isi/' . $j)) ?>"><?= $st['kosong'] ? 'Buat' : 'Edit' ?><span class="sr"> <?= e($info['nama']) ?></span></a>
         </li>
@@ -35,13 +34,13 @@ $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
   </div>
   <div>
     <section class="card"><h2>Slide materi (PDF)</h2>
-      <p class="mini"><?= $m['materi_berkas'] ? 'Memakai PDF yang diunggah: ' . e($m['materi_berkas']) : ($bawaanPdf ? 'Memakai slide bawaan modul ini.' : 'Belum ada slide; siswa melihat PDF contoh.') ?></p>
+      <p class="mini"><?= $m['materi_berkas'] ? 'Memakai PDF yang diunggah: ' . e($m['materi_berkas']) : ($bawaanPdf ? 'Slide bawaan' : 'Belum ada slide') ?></p>
       <?php if ($m['materi_berkas'] || $bawaanPdf || $adaPpt): ?><div class="tombol-baris" style="margin-bottom:12px"><?php if ($m['materi_berkas'] || $bawaanPdf): ?><a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/modul/' . $m['id'] . '/slide/pdf')) ?>" target="_blank" rel="noopener">Lihat slide<span class="sr"> (tab baru)</span></a><?php endif; ?><?php if ($adaPpt): ?><a class="btn btn--garis btn--kecil" href="<?= e(url('/kelola/modul/' . $m['id'] . '/slide/pptx')) ?>">Unduh PPT</a><?php endif; ?></div><?php endif; ?>
       <form method="post" action="<?= e(url('/kelola/modul/' . $m['id'] . '/materi')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
         <div class="field"><label class="sr" for="materi">Berkas PDF materi</label><input class="input" id="materi" type="file" name="materi" accept="application/pdf,.pdf" required></div>
         <button class="btn btn--utama btn--penuh" type="submit">Unggah PDF</button>
-        <p class="hint" style="margin-bottom:0">Dari PowerPoint/Google Slides: simpan atau unduh sebagai PDF dulu. Maksimal 25 MB. Mengganti PDF tidak menghapus kemajuan siswa.</p></form></section>
-    <?php foreach (['ajar' => ['Modul ajar', 'Khusus guru dan admin; siswa tidak bisa membukanya karena berisi kunci jawaban.'], 'bacaan' => ['Bahan bacaan siswa', 'Tampil sebagai tombol unduh di langkah Materi siswa.']] as $dj => [$dJudul, $dKet]): $dok = Modul::dokumen($m, $dj); ?>
+        <p class="hint" style="margin-bottom:0">Maksimal 25 MB. Kemajuan siswa tidak terhapus.</p></form></section>
+    <?php foreach (['ajar' => ['Modul ajar', 'Tidak terlihat oleh siswa.'], 'bacaan' => ['Bahan bacaan siswa', 'Bisa diunduh siswa.']] as $dj => [$dJudul, $dKet]): $dok = Modul::dokumen($m, $dj); ?>
     <section class="card dokumen-kartu"><h2><?= e($dJudul) ?> (PDF)</h2>
       <p class="mini"><?= e($dKet) ?></p>
       <p class="mini" style="margin-top:0"><?php if ($dok['sumber'] === 'unggah'): ?><span class="lencana lencana--ok">Diunggah guru</span><?php elseif ($dok['sumber'] === 'bawaan'): ?><span class="lencana lencana--ok">Bawaan</span><?php else: ?><span class="lencana lencana--grey">Belum ada</span><?php endif; ?>
@@ -55,7 +54,7 @@ $adaData = KontenController::adaDataSiswa((int) $m['id']); ?>
     <?php endforeach; ?>
     <section class="card zona-bahaya"><h2>Hapus modul</h2>
       <?php if ($adaData): ?>
-        <p class="mini" style="margin:0">Modul ini sudah punya data siswa (kemajuan atau jawaban), jadi tidak bisa dihapus. Bila tidak dipakai lagi, ubah statusnya menjadi <b>Terkunci</b>.</p>
+        <p class="mini" style="margin:0">Sudah ada data siswa, jadi tidak bisa dihapus. Ubah status ke <b>Terkunci</b> bila tidak dipakai.</p>
       <?php else: ?>
         <form method="post" action="<?= e(url('/kelola/modul/' . $m['id'] . '/hapus')) ?>"><?= csrf_field() ?>
           <div class="field"><label for="konfirmasi">Ketik <b><?= (int) $m['nomor'] ?></b> untuk menghapus Modul <?= (int) $m['nomor'] ?> beserta isinya</label><input class="input" id="konfirmasi" name="konfirmasi" inputmode="numeric" autocomplete="off" required></div>

@@ -18,7 +18,7 @@ $totalSiswa = count($rekap);
 $kumpul = $perlu + $dinilai;
 $pgMaks = $mPilih ? (function ($m) { $d = Lembar::definisi((int) $m['nomor']); return $d ? count($d['pg'] ?? []) * Lembar::poinPg($d) : 0; })($mPilih) : 0;
 $waktu = fn($t) => $t ? hari_id($t) . ', ' . date('H:i', strtotime($t)) : ''; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Ruang guru', 'judul' => 'Penilaian', 'sub' => 'Nilai hasil praktikum dengan rubrik, dan nilai uraian LKPD (pilihan gandanya dinilai otomatis).', 'naik' => true]) ?>
+<?= View::bagian('partials/kepala', ['judul' => 'Penilaian', 'naik' => true]) ?>
 <div class="isi isi--naik">
   <nav class="tab tab--atas" aria-label="Jenis nilai"><a href="<?= e(url('/guru/penilaian')) ?>" aria-current="page">Praktikum &amp; LKPD</a><a href="<?= e(url('/kelola/kuis/hasil' . ($kelasPilih ? '?k=' . $kelasPilih['id'] : ''))) ?>">Pretest &amp; post-test</a></nav>
   <section class="card" style="margin-bottom:22px">
@@ -31,7 +31,7 @@ $waktu = fn($t) => $t ? hari_id($t) . ', ' . date('H:i', strtotime($t)) : ''; ?>
       </div>
     <?php endif; ?>
   </section>
-  <?php if (!$kelasPilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas dulu di menu <a href="<?= e(url('/guru/kelas')) ?>">Kelas</a>, lalu bagikan kodenya ke siswa.</p></section><?php else: ?>
+  <?php if (!$kelasPilih): ?><section class="card"><h2>Belum ada kelas</h2><p style="margin:0">Buat kelas di menu <a href="<?= e(url('/guru/kelas')) ?>">Kelas</a>.</p></section><?php else: ?>
   <div class="saring" role="group" aria-label="Tampilkan siswa">
     <button type="button" class="saring-btn" data-saring="" aria-pressed="true">Semua <b><?= $totalSiswa ?></b></button>
     <button type="button" class="saring-btn" data-saring="perlu" aria-pressed="false">Perlu dinilai <b><?= $nPerlu ?></b></button>
@@ -56,7 +56,7 @@ $waktu = fn($t) => $t ? hari_id($t) . ', ' . date('H:i', strtotime($t)) : ''; ?>
           <?php if ($ls === 'dikumpulkan'): ?><a class="btn <?= $pLkpd ? 'btn--kuning' : 'btn--garis' ?> btn--kecil" href="<?= e(url('/guru/lkpd/' . $r['lembar_id'])) ?>"><?= $pLkpd ? 'Nilai LKPD' : 'Lihat LKPD' ?><span class="sr"> <?= e($r['nama']) ?></span></a><?php endif; ?>
         </span></td></tr>
     <?php endforeach; ?>
-    <?php if (!$rekap): ?><tr><td colspan="5" class="kosong">Belum ada siswa di kelas ini. Bagikan kode kelas dari menu Kelas.</td></tr><?php endif; ?>
+    <?php if (!$rekap): ?><tr><td colspan="5" class="kosong">Belum ada siswa.</td></tr><?php endif; ?>
     <tr class="saring-kosong" hidden><td colspan="5" class="kosong">Tidak ada siswa di kategori ini.</td></tr>
   </tbody></table></div>
   <?php endif; ?>

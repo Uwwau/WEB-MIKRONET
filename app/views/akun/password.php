@@ -1,5 +1,5 @@
 <?php meta('judul', 'Ganti password'); ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Akun', 'judul' => $wajib ? 'Buat password baru' : 'Ganti password', 'sub' => $wajib ? 'Akunmu memakai password sementara. Ganti dulu sebelum lanjut.' : 'Pilih password yang belum kamu pakai di tempat lain.']) ?>
+<?= View::bagian('partials/kepala', ['judul' => $wajib ? 'Buat password baru' : 'Ganti password', 'sub' => $wajib ? 'Ganti password sementaramu sebelum lanjut.' : '']) ?>
 <div class="isi"><div class="card" style="max-width:520px">
   <form method="post" action="<?= e(url('/akun/password')) ?>">
     <?= csrf_field() ?>

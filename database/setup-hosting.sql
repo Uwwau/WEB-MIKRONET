@@ -230,11 +230,13 @@ CREATE INDEX ix_diskusi_topik_aktivitas ON diskusi_topik (aktivitas_pada);
 CREATE TABLE diskusi_balasan (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   topik_id INT UNSIGNED NOT NULL,
+  balas_ke INT UNSIGNED NULL,                       -- membalas balasan lain; NULL = membalas topik
   penulis_id INT UNSIGNED NOT NULL,
   isi TEXT NOT NULL,
   terpilih TINYINT NOT NULL DEFAULT 0,              -- ditandai sebagai jawaban
   dibuat_pada DATETIME NOT NULL,
   FOREIGN KEY (topik_id) REFERENCES diskusi_topik (id) ON DELETE CASCADE,
+  FOREIGN KEY (balas_ke) REFERENCES diskusi_balasan (id) ON DELETE SET NULL,
   FOREIGN KEY (penulis_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX ix_diskusi_balasan_topik ON diskusi_balasan (topik_id);

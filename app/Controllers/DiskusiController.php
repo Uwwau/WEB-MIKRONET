@@ -35,7 +35,7 @@ final class DiskusiController extends Kontroler
         $hal = max(1, (int) ($_GET['hal'] ?? 1));
         $hasil = Diskusi::daftar($u, $f, $hal);
         $this->tampil('diskusi/daftar', [
-            'u' => $u, 'f' => $f, 'hal' => $hal, 'hasil' => $hasil, 'ruang' => $this->ruangPilihan($u), 'modul' => Modul::terbit(),
+            'u' => $u, 'f' => $f, 'hal' => $hal, 'hasil' => $hasil, 'cuplikan' => Diskusi::cuplikan($hasil['baris']), 'ruang' => $this->ruangPilihan($u), 'modul' => Modul::terbit(),
             'lama' => $_SESSION['diskusi_lama'] ?? [], 'tulis' => isset($_GET['tulis']),
         ]);
         unset($_SESSION['diskusi_lama']);
@@ -63,7 +63,7 @@ final class DiskusiController extends Kontroler
             }
         }
         if (mb_strlen($judul) < 5 || mb_strlen($isi) < 5) {
-            flash('galat', 'Tulis judul pertanyaan (minimal 5 huruf) dan penjelasannya.');
+            flash('galat', 'Tulis judul (minimal 5 huruf) dan penjelasannya.');
             Respon::alihkan($kembali);
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
@@ -72,7 +72,7 @@ final class DiskusiController extends Kontroler
         }
         $id = Diskusi::buat($ruang === 'umum' ? null : (int) $ruang, $m ? (int) $m['id'] : null, (int) $u['id'], $judul, $isi);
         unset($_SESSION['diskusi_lama']);
-        flash('sukses', 'Pertanyaan terkirim. Teman dan gurumu bisa membalas di sini.');
+        flash('sukses', Diskusi::guru($u) ? 'Pengumuman terkirim.' : 'Pertanyaan terkirim.');
         Respon::alihkan('/diskusi/' . $id);
     }
 
@@ -91,7 +91,7 @@ final class DiskusiController extends Kontroler
         [$t, $u] = $this->topikBoleh($this->id($p));
         $this->tampil('diskusi/topik', [
             't' => $t, 'u' => $u, 'balasan' => Diskusi::balasan((int) $t['id']), 'moderator' => Diskusi::bolehModerasi($t, $u),
-            'pemilik' => (int) $t['penulis_id'] === (int) $u['id'], 'draf' => $_SESSION['diskusi_balas'] ?? '',
+            'pemilik' => (int) $t['penulis_id'] === (int) $u['id'], 'draf' => $_SESSION['diskusi_balas'] ?? null,
         ]);
         unset($_SESSION['diskusi_balas']);
     }
@@ -100,17 +100,23 @@ final class DiskusiController extends Kontroler
     {
         [$t, $u] = $this->topikBoleh($this->id($p));
         $isi = $this->teks('isi', 3000);
+        $balasKe = (int) ($_POST['balas_ke'] ?? 0) ?: null;
+        $asal = $balasKe ? Diskusi::balasanById($balasKe) : null;
+        if (!$asal || (int) $asal['topik_id'] !== (int) $t['id']) {
+            $balasKe = null; // balasan yang dituju sudah dihapus: tetap kirim sebagai balasan biasa
+        }
         $ke = '/diskusi/' . $t['id'];
+        $jangkar = $balasKe ? '#b' . $balasKe : '#balas';
         if (mb_strlen($isi) < 2) {
             flash('galat', 'Tulis balasanmu dulu.');
-            Respon::alihkan($ke . '#balas');
+            Respon::alihkan($ke . $jangkar);
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
-            $_SESSION['diskusi_balas'] = $isi;
+            $_SESSION['diskusi_balas'] = ['isi' => $isi, 'ke' => $balasKe];
             flash('galat', 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
-            Respon::alihkan($ke . '#balas');
+            Respon::alihkan($ke . $jangkar);
         }
-        $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi);
+        $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi, $balasKe);
         Respon::alihkan($ke . '#b' . $bid);
     }
 
@@ -121,7 +127,7 @@ final class DiskusiController extends Kontroler
             Respon::alihkan('/diskusi/' . $t['id']);
         }
         $ikut = Diskusi::ikut((int) $t['id'], (int) $u['id']);
-        flash('sukses', $ikut ? 'Kamu ikut menanyakan ini. Topik ini muncul di "Pertanyaanku".' : 'Kamu tidak lagi mengikuti pertanyaan ini.');
+        flash('sukses', $ikut ? 'Ditambahkan ke "Pertanyaanku".' : 'Dihapus dari "Pertanyaanku".');
         Respon::alihkan($this->kembali('/diskusi/' . $t['id']));
     }
 
@@ -143,7 +149,7 @@ final class DiskusiController extends Kontroler
             Respon::galat(403, 'Hanya guru yang bisa menyematkan.');
         }
         Diskusi::atur((int) $t['id'], 'disematkan', !(int) $t['disematkan']);
-        flash('sukses', (int) $t['disematkan'] ? 'Sematan dilepas.' : 'Disematkan di atas daftar diskusi.');
+        flash('sukses', (int) $t['disematkan'] ? 'Sematan dilepas.' : 'Disematkan.');
         Respon::alihkan('/diskusi/' . $t['id']);
     }
 
@@ -154,7 +160,7 @@ final class DiskusiController extends Kontroler
             Respon::galat(403, 'Kamu tidak bisa menghapus pertanyaan ini.');
         }
         Diskusi::hapusTopik((int) $t['id']);
-        flash('sukses', 'Pertanyaan dan semua balasannya dihapus.');
+        flash('sukses', 'Diskusi dan semua balasannya dihapus.');
         Respon::alihkan('/diskusi');
     }
 
@@ -187,7 +193,7 @@ final class DiskusiController extends Kontroler
         }
         $pilih = !(int) $b['terpilih'];
         Diskusi::pilihJawaban($b, $pilih);
-        flash('sukses', $pilih ? 'Balasan ditandai sebagai jawaban dan pertanyaan ditandai selesai.' : 'Tanda jawaban dilepas.');
+        flash('sukses', $pilih ? 'Ditandai sebagai jawaban.' : 'Tanda jawaban dilepas.');
         Respon::alihkan('/diskusi/' . $t['id'] . '#b' . $b['id']);
     }
 

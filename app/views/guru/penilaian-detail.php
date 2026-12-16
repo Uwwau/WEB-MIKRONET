@@ -1,5 +1,5 @@
 <?php meta('judul', 'Nilai ' . $siswa['nama']); $rubrik = $def['rubrik'] ?? []; $jaw = $pg['jawaban_arr']; $sudahKumpul = $pg['status'] === 'dikumpulkan'; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $sudahKumpul ? 'Dikumpulkan ' . hari_id($pg['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($pg['dikumpulkan_pada'])) : 'Masih draf, belum dikumpulkan siswa.', 'kembali' => ['/guru/penilaian?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Daftar penilaian']]) ?>
+<?= View::bagian('partials/kepala', ['konteks' => 'Modul ' . $m['nomor'] . ($kelas ? ' · ' . $kelas['nama'] : '') . ' · NIS ' . $siswa['nis'], 'judul' => $siswa['nama'], 'sub' => $sudahKumpul ? 'Dikumpulkan ' . hari_id($pg['dikumpulkan_pada'], true) . ', ' . date('H:i', strtotime($pg['dikumpulkan_pada'])) : 'Draf, belum dikumpulkan', 'kembali' => ['/guru/penilaian?m=' . $m['id'] . ($kelas ? '&k=' . $kelas['id'] : ''), 'Daftar penilaian']]) ?>
 <div class="isi"><div class="kolom">
   <div>
     <?php foreach ($def['bagian'] ?? [] as $bagian): ?>
@@ -25,7 +25,7 @@
   <div class="lengket">
     <section class="card"><h2>Penilaian rubrik</h2>
       <?php if (!$rubrik): ?><p class="mini" style="margin:0">Rubrik untuk modul ini belum ada di berkas LKPD.</p>
-      <?php elseif (!$sudahKumpul): ?><p class="mini" style="margin:0">Siswa belum mengumpulkan. Penilaian bisa dilakukan setelah dikumpulkan.</p>
+      <?php elseif (!$sudahKumpul): ?><p class="mini" style="margin:0">Siswa belum mengumpulkan.</p>
       <?php else: ?>
       <form method="post" action="<?= e(url('/guru/penilaian/' . $pg['id'] . '/nilai')) ?>"><?= csrf_field() ?>
         <div class="rubrik-kotak">

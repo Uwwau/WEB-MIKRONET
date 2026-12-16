@@ -3,9 +3,9 @@ $v = fn($k, $bawaan = '') => (string) ($lama[$k] ?? $bawaan); // nilai mentah; e
 $opsiAda = $s ? $s['opsi_arr'] : [];
 $kunciAda = $s ? chr(65 + (int) $s['kunci']) : 'A';
 $aksi = $s ? '/kelola/kuis/soal/' . $s['id'] : '/kelola/kuis/soal'; ?>
-<?= View::bagian('partials/kepala', ['konteks' => 'Guru & Admin · Kuis', 'judul' => $s ? 'Edit soal' : 'Soal baru', 'kembali' => ['/kelola/kuis#bank-soal', 'Bank soal']]) ?>
+<?= View::bagian('partials/kepala', ['judul' => $s ? 'Edit soal' : 'Soal baru', 'kembali' => ['/kelola/kuis#bank-soal', 'Bank soal']]) ?>
 <div class="isi"><div class="card" style="max-width:760px">
-  <?php if ($terkunci): ?><p class="flash flash--info" role="note" style="position:static;margin-bottom:18px">Soal ini dipakai kuis yang sudah dikerjakan siswa, jadi hanya bisa dibaca. Reset percobaan siswa di halaman Hasil bila memang perlu mengubahnya.</p><?php endif; ?>
+  <?php if ($terkunci): ?><p class="flash flash--info" role="note" style="position:static;margin-bottom:18px">Sudah dikerjakan siswa, jadi hanya bisa dibaca. Untuk mengubah, reset percobaan siswa di halaman Hasil.</p><?php endif; ?>
   <form method="post" action="<?= e(url($aksi)) ?>"><?= csrf_field() ?>
     <fieldset <?= $terkunci ? 'disabled' : '' ?> style="border:0;padding:0;margin:0;min-width:0">
       <div class="baris2">
@@ -19,7 +19,7 @@ $aksi = $s ? '/kelola/kuis/soal/' . $s['id'] : '/kelola/kuis/soal'; ?>
           <div class="opsi-isian"><label class="centang centang--radio"><input type="radio" name="kunci" value="<?= $h ?>" <?= $kunciLama === $h ? 'checked' : '' ?> aria-label="Jadikan <?= $h ?> jawaban benar"><span class="huruf" aria-hidden="true"><?= $h ?></span></label>
             <input class="input" name="opsi[]" maxlength="300" value="<?= e($isi) ?>" aria-label="Pilihan <?= $h ?>" <?= $i < 2 ? 'required' : '' ?> placeholder="<?= $i < 2 ? 'Wajib diisi' : 'Opsional' ?>"></div>
         <?php endfor; ?>
-        <div class="hint">Isi minimal dua pilihan. Pilih lingkaran di kiri untuk menandai jawaban yang benar. Urutan tampil diacak per siswa, jadi huruf di sini hanya untuk kamu.</div>
+        <div class="hint">Minimal dua pilihan. Tandai jawaban yang benar.</div>
       </fieldset>
       <div class="tombol-baris"><button class="btn btn--utama" type="submit">Simpan soal</button><a class="btn btn--garis" href="<?= e(url('/kelola/kuis#bank-soal')) ?>">Batal</a></div>
     </fieldset>

@@ -182,7 +182,7 @@ final class GuruController extends Kontroler
         if ($buka && !$tadiBuka) {
             Notifikasi::tugasDibuka($m, $k);
         }
-        flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka. Siswa sekarang bisa mengerjakan.' : ' ditutup. Siswa belum bisa mengerjakan atau mengumpulkan.'));
+        flash('sukses', 'LKPD Modul ' . $m['nomor'] . ' untuk ' . $k['nama'] . ($buka ? ' dibuka.' : ' ditutup.'));
         Respon::alihkan($kembali);
     }
 
@@ -393,7 +393,7 @@ final class GuruController extends Kontroler
     {
         [$lb] = $this->lembarKonteks($p);
         Lembar::kembalikan((int) $lb['id']);
-        flash('sukses', 'LKPD dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        flash('sukses', 'LKPD dibuka lagi untuk siswa.');
         Respon::alihkan('/guru/lkpd/' . $lb['id']);
     }
 
@@ -421,7 +421,7 @@ final class GuruController extends Kontroler
         header('X-Content-Type-Options: nosniff');
         $o = fopen('php://output', 'w');
         fwrite($o, "\xEF\xBB\xBF");
-        fputcsv($o, ['Nama', 'NIS', 'Praktik', 'LKPD', 'Simulasi', 'Nilai awal', 'Nilai remidi', 'Nilai akhir', 'KKM', 'Status', 'Tindak lanjut', 'Nilai pengayaan', 'Perlu diperkuat']);
+        fputcsv($o, ['Nama', 'NIS', 'Praktik', 'LKPD', 'Simulasi', 'Nilai awal', 'Nilai remidi', 'Nilai akhir', 'KKM', 'Status', 'Tindak lanjut', 'Nilai pengayaan', 'Perlu diperkuat'], ',', '"', ''); // PHP 8.4 mewajibkan parameter terakhir ditulis
         foreach ($a['baris'] as $b) {
             $n = $b['nilai'];
             $k = $n['komponen'];
@@ -429,7 +429,7 @@ final class GuruController extends Kontroler
                 $k['praktik']['nilai'] ?? '', $k['lkpd']['nilai'] ?? '', $k['simulasi']['nilai'] ?? '',
                 $n['awal'] ?? '', $n['remidi']['nilai'] ?? '', $n['akhir'] ?? '', $n['kkm'], Nilai::STATUS[$n['status']][0],
                 $n['rekomendasi'] === 'remidi' ? 'Perbaikan (remidi)' : ($n['rekomendasi'] === 'pengayaan' ? 'Pengayaan' : ''),
-                $n['pengayaan']['nilai'] ?? '', $aman(implode('; ', array_map(fn($x) => $x['label'] . ' (' . $x['persen'] . '%)', $b['kelemahan']['lemah'])))]);
+                $n['pengayaan']['nilai'] ?? '', $aman(implode('; ', array_map(fn($x) => $x['label'] . ' (' . $x['persen'] . '%)', $b['kelemahan']['lemah'])))], ',', '"', '');
         }
         fclose($o);
         exit;
@@ -511,7 +511,7 @@ final class GuruController extends Kontroler
     {
         [$t] = $this->tindakKonteks($p);
         Tindak::kembalikan((int) $t['id']);
-        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dibuka lagi. Siswa bisa memperbaiki lalu mengumpulkan ulang.');
+        flash('sukses', Tindak::JENIS[$t['jenis']] . ' dibuka lagi untuk siswa.');
         Respon::alihkan('/guru/tindak/' . $t['id']);
     }
 }

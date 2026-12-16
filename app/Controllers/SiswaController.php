@@ -9,43 +9,59 @@ final class SiswaController extends Kontroler
         $kelas = Kelas::dariSiswa($uid);
         $semua = Modul::semua();
 
-        $dimulai = 0;
-        $lkpdKumpul = 0;
-        $lkpdTotal = 0;
+        $aturan = Nilai::aturan($kelas);
         $lanjut = null;
-        $tugas = [];
+        $modul = $remidi = $tuntas = [];
+        $pengayaan = null;
         foreach ($semua as $m) {
             if ($m['status'] !== 'terbit') {
                 continue;
             }
             $langkah = Modul::langkah($m, $uid);
             $selesai = count(array_filter($langkah, fn($l) => $l['status'] === 'selesai'));
-            $mulai = count(array_filter($langkah, fn($l) => in_array($l['status'], ['selesai', 'berjalan'], true)));
-            $lkpdTotal++;
-            $l = array_values(array_filter($langkah, fn($x) => $x['kunci'] === 'lkpd'))[0];
-            if ($l['status'] === 'selesai') {
-                $lkpdKumpul++;
-            } elseif ($l['status'] !== 'segera') {
-                $tugas[] = ['judul' => 'Pengumpulan Pertemuan ' . $m['nomor'], 'ket' => 'Belum dikumpulkan', 'href' => '/modul/' . $m['id'] . '/lkpd', 'modul' => $m['nomor']];
+            $berikut = array_values(array_filter($langkah, fn($l) => in_array($l['status'], ['belum', 'berjalan'], true)))[0] ?? null;
+            if ($berikut) {
+                $x = ['modul' => $m, 'langkah' => $langkah, 'selesai' => $selesai, 'berikut' => $berikut];
+                // Modul pertama yang belum selesai tampil besar di atas; sisanya di daftar.
+                if ($lanjut) {
+                    $modul[] = $x;
+                } else {
+                    $lanjut = $x;
+                }
             }
-            if ($mulai > 0) {
-                $dimulai++;
+            $n = Nilai::modul($m, $uid, $aturan);
+            if ($n['status'] === 'remidi' && $n['adaRemidi'] && !($n['remidi'] && $n['remidi']['status'] === 'dikumpulkan')) {
+                $remidi[] = ['judul' => 'Remidi Modul ' . $m['nomor'], 'ket' => 'Nilai modul ' . $n['awal'] . ', KKM ' . $n['kkm'], 'href' => '/modul/' . $m['id'] . '/remidi', 'aksi' => $n['remidi'] ? 'Lanjut' : 'Mulai'];
             }
-            $aturan ??= Nilai::aturanSiswa($uid);
-            $nm = Nilai::modul($m, $uid, $aturan);
-            if ($nm['status'] === 'remidi' && $nm['adaRemidi'] && !($nm['remidi'] && $nm['remidi']['status'] === 'dikumpulkan')) {
-                $tugas[] = ['judul' => 'Remidi Modul ' . $m['nomor'], 'ket' => 'Nilai modul ' . $nm['awal'] . ', KKM ' . $nm['kkm'] . '. Kerjakan soal perbaikan.', 'href' => '/modul/' . $m['id'] . '/remidi', 'modul' => $m['nomor'], 'aksi' => $nm['remidi'] ? 'Lanjutkan' : 'Kerjakan'];
-            }
-            if (!$lanjut && $selesai < count($langkah)) {
-                $lanjut = ['modul' => $m, 'langkah' => $langkah, 'selesai' => $selesai];
+            if ($n['tuntas']) {
+                $tuntas[] = ['m' => $m, 'nilai' => $n['akhir']];
+                if (!$pengayaan && $n['adaPengayaan'] && !($n['pengayaan'] && $n['pengayaan']['status'] === 'dikumpulkan')) {
+                    $pengayaan = $m;
+                }
             }
         }
         $kuis = Kuis::ringkasanSiswa($uid);
-        foreach ($kuis as $jenis => $x) {
-            if (in_array($x['status'], ['siap', 'berjalan'], true)) {
-                $tugas[] = ['judul' => $x['kuis']['judul'], 'ket' => $x['status'] === 'berjalan' ? 'Sedang dikerjakan, waktunya berjalan' : 'Sudah dibuka gurumu', 'href' => '/kuis/' . $jenis, 'aksi' => $x['status'] === 'berjalan' ? 'Lanjutkan' : 'Mulai'];
-            }
+        // Pretest sudah punya pengingat sendiri di atas halaman.
+        $penting = [];
+        $post = $kuis['posttest'] ?? null;
+        if ($post && in_array($post['status'], ['siap', 'berjalan'], true)) {
+            $jalan = $post['status'] === 'berjalan';
+            $penting[] = ['judul' => $post['kuis']['judul'], 'ket' => $jalan ? 'Waktu berjalan' : (int) $post['kuis']['durasi_menit'] . ' menit', 'href' => '/kuis/posttest', 'aksi' => $jalan ? 'Lanjut' : 'Mulai'];
         }
+        $penting = array_merge($penting, $remidi);
+
+        // Pilihan saat daftar tugas (hampir) kosong.
+        $saran = [];
+        if ($tuntas) {
+            usort($tuntas, fn($a, $b) => $a['nilai'] <=> $b['nilai']);
+            $t = $tuntas[0];
+            $saran[] = ['ikon' => 'grid', 'warna' => '', 'judul' => 'Ulangi Modul ' . $t['m']['nomor'], 'ket' => 'Nilai terendahmu, ' . $t['nilai'], 'href' => '/modul/' . $t['m']['id'], 'aksi' => 'Buka'];
+        }
+        if ($pengayaan) {
+            $saran[] = ['ikon' => 'award', 'warna' => 'kuning', 'judul' => 'Pengayaan Modul ' . $pengayaan['nomor'], 'ket' => 'Soal tambahan', 'href' => '/modul/' . $pengayaan['id'] . '/pengayaan', 'aksi' => 'Buka'];
+        }
+        $saran[] = ['ikon' => 'chat', 'warna' => 'hijau', 'judul' => 'Diskusi kelas', 'ket' => 'Tanya atau bantu jawab', 'href' => '/diskusi', 'aksi' => 'Buka'];
+
         $depan = null;
         foreach ($semua as $m) {
             if ($m['tanggal'] && $m['tanggal'] >= date('Y-m-d')) {
@@ -54,8 +70,8 @@ final class SiswaController extends Kontroler
             }
         }
         $this->tampil('siswa/beranda', [
-            'kelas' => $kelas, 'semua' => $semua, 'dimulai' => $dimulai, 'lkpdKumpul' => $lkpdKumpul, 'lkpdTotal' => $lkpdTotal,
-            'lanjut' => $lanjut, 'tugas' => $tugas, 'depan' => $depan, 'kuis' => $kuis,
+            'kelas' => $kelas, 'adaModul' => (bool) array_filter($semua, fn($m) => $m['status'] === 'terbit'), 'lanjut' => $lanjut, 'penting' => $penting, 'modul' => $modul,
+            'saran' => $saran, 'depan' => $depan, 'kuis' => $kuis, 'grafik' => Nilai::perBulan($uid), 'kkm' => $aturan['kkm'],
         ]);
     }
 
@@ -77,7 +93,8 @@ final class SiswaController extends Kontroler
     {
         $m = $this->modulTerbuka($p);
         $langkah = Modul::langkah($m, Auth::id());
-        $diag = Diagnostik::definisi((int) $m['nomor']) ? ['hasil' => Diagnostik::ambil((int) $m['id'], Auth::id())] : null;
+        $defDiag = Diagnostik::definisi((int) $m['nomor']);
+        $diag = $defDiag ? ['jumlah' => count($defDiag['pg']), 'hasil' => Diagnostik::ambil((int) $m['id'], Auth::id())] : null;
         $this->tampil('siswa/modul-detail', ['m' => $m, 'langkah' => $langkah, 'diag' => $diag, 'pre' => Kuis::ringkasanSiswa(Auth::id())['pretest'] ?? null, 'persen' => Modul::persen($langkah), 'tujuan' => Modul::tujuanDaftar($m),
             'nilai' => Nilai::modul($m, Auth::id(), Nilai::aturanSiswa(Auth::id())), 'jumlahDiskusi' => Diskusi::jumlahModul(Auth::pengguna(), (int) $m['id'])]);
     }
@@ -123,6 +140,10 @@ final class SiswaController extends Kontroler
             // Cadangan bila penampil PDF tidak bisa dimuat: tandai selesai tanpa hitung halaman.
             $total = max((int) $lama['total_halaman'], 1);
             $hal = $total;
+        }
+        // Materi yang sudah selesai dibaca tetap selesai walau guru mengganti PDF dengan yang lebih panjang.
+        if ((int) $lama['total_halaman'] > 0 && (int) $lama['halaman_terakhir'] >= (int) $lama['total_halaman']) {
+            $hal = $total = max($total, (int) $lama['total_halaman']);
         }
         // Kemajuan hanya maju, tidak mundur (halaman terjauh yang pernah dibaca).
         Modul::catat((int) $m['id'], Auth::id(), ['halaman_terakhir' => max($hal, (int) $lama['halaman_terakhir']), 'total_halaman' => $total]);
@@ -293,23 +314,52 @@ final class SiswaController extends Kontroler
     public function nilai(array $p): void
     {
         $uid = Auth::id();
+        $aturan = Nilai::aturanSiswa($uid);
         $baris = [];
+        $terakhir = 0; // banyaknya baris sampai modul terakhir yang sudah dikerjakan
         foreach (Modul::semua() as $m) {
             if ($m['status'] !== 'terbit') {
                 continue;
             }
-            $pr = Modul::progres((int) $m['id'], $uid);
-            $lk = Lkpd::ambil((int) $m['id'], $uid);
-            $aturan ??= Nilai::aturanSiswa($uid);
-            $baris[] = ['m' => $m, 'progres' => $pr, 'lkpd' => $lk, 'lembar' => Lembar::ambil((int) $m['id'], $uid), 'nilai' => Nilai::modul($m, $uid, $aturan)];
+            $n = Nilai::modul($m, $uid, $aturan);
+            $menunggu = array_filter($n['komponen'], fn($k) => $k['nilai'] === null && stripos($k['ket'], 'menunggu') !== false);
+            $kosong = !$menunggu && !array_filter($n['komponen'], fn($k) => $k['nilai'] !== null);
+            $catatan = array_filter(array_map(fn($x) => trim((string) ($x['catatan'] ?? '')), [
+                'Praktik' => Lkpd::ambil((int) $m['id'], $uid), 'LKPD' => Lembar::ambil((int) $m['id'], $uid),
+                'Remidi' => $n['remidi'], 'Pengayaan' => $n['pengayaan'],
+            ]), fn($c) => $c !== '');
+            $baris[] = [
+                'm' => $m, 'nilai' => $n, 'kosong' => $kosong, 'catatan' => $catatan,
+                'remidi' => $n['status'] === 'remidi' && $n['adaRemidi'], 'diperiksa' => $menunggu || $n['status'] === 'menunggu',
+            ];
+            if (!$kosong) {
+                $terakhir = count($baris);
+            }
         }
-        $hasil = Kuis::hasilSiswa($uid);
-        $pre = $hasil['pretest']['skor'] ?? null;
-        $post = $hasil['posttest']['skor'] ?? null;
+        $akhir = array_filter(array_map(fn($b) => $b['nilai']['akhir'], $baris), fn($n) => $n !== null);
+        $per = self::barisPerHalaman($terakhir, count($baris));
+        $berCatatan = array_filter(array_slice($baris, 0, $per), fn($b) => (bool) $b['catatan']);
         $this->tampil('siswa/nilai', [
-            'baris' => $baris, 'kuis' => Kuis::ringkasanSiswa($uid),
-            'ngain' => Kuis::ngain($pre !== null ? (int) $pre : null, $post !== null ? (int) $post : null),
+            // Modul sesudah yang terakhir dikerjakan hanya ditampilkan untuk mengisi halaman terakhir.
+            'baris' => $terakhir ? array_slice($baris, 0, (int) ceil($terakhir / $per) * $per) : [],
+            // Kotak catatan langsung menampilkan modul terakhir di halaman 1 yang punya catatan.
+            'pilih' => (int) (($berCatatan ? end($berCatatan) : ($baris[0] ?? ['m' => ['id' => 0]]))['m']['id']),
+            'perHalaman' => $per, 'jumlahModul' => count($baris),
+            'tuntas' => count(array_filter($baris, fn($b) => $b['nilai']['tuntas'])),
+            'rata' => $akhir ? (int) round(array_sum($akhir) / count($akhir)) : null,
+            'kuis' => Kuis::ringkasanSiswa($uid),
         ]);
+    }
+
+    /** Sampai 8 modul muat satu halaman; lebih dari itu dipilih 5-8 baris supaya halaman terakhir paling penuh. */
+    private static function barisPerHalaman(int $isi, int $semua): int
+    {
+        if ($isi <= 8) {
+            return max(1, $isi, min($semua, 6));
+        }
+        $pilihan = [6, 5, 7, 8];
+        usort($pilihan, fn($a, $b) => ($a - $isi % $a) % $a <=> ($b - $isi % $b) % $b);
+        return $pilihan[0];
     }
 
     public function alatSubnet(array $p): void

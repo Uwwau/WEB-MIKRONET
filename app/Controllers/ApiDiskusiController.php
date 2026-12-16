@@ -114,6 +114,7 @@ final class ApiDiskusiController extends ApiKontroler
         $data['balasan'] = array_map(fn($b) => [
             'id' => (int) $b['id'],
             'isi' => $b['isi'],
+            'balas_ke' => $b['balas_ke'] === null ? null : ['id' => (int) $b['balas_ke'], 'nama' => $b['balas_nama']],
             'penulis' => ['id' => (int) $b['penulis_id'], 'nama' => $b['penulis_nama'], 'peran' => $b['penulis_peran'], 'kelas' => $b['kelas_nama'] ?? null],
             'terpilih' => (int) $b['terpilih'] === 1,
             'milik_saya' => (int) $b['penulis_id'] === (int) $u['id'],
@@ -122,20 +123,28 @@ final class ApiDiskusiController extends ApiKontroler
         $this->kirim($data);
     }
 
-    /** POST /api/v1/diskusi/{id}/balas {isi} — balas topik. Peserta topik lain otomatis mendapat notifikasi. */
+    /** POST /api/v1/diskusi/{id}/balas {isi, balas_ke?} — balas topik, atau satu balasan di topik itu. Peserta topik lain otomatis mendapat notifikasi. */
     public function balas(array $p): void
     {
         [$t, $u] = $this->topikBoleh($p);
-        $isi = mb_substr(trim((string) ($this->masukan()['isi'] ?? '')), 0, 3000);
+        $in = $this->masukan();
+        $isi = mb_substr(trim((string) ($in['isi'] ?? '')), 0, 3000);
+        $balasKe = (int) ($in['balas_ke'] ?? 0) ?: null;
         if (mb_strlen($isi) < 2) {
             $this->galat(422, 'Tulis balasanmu dulu.', ['isi' => 'minimal 2 huruf']);
+        }
+        if ($balasKe) {
+            $asal = Diskusi::balasanById($balasKe);
+            if (!$asal || (int) $asal['topik_id'] !== (int) $t['id']) {
+                $this->galat(422, 'Balasan yang dituju tidak ditemukan.', ['balas_ke' => 'bukan balasan di topik ini']);
+            }
         }
         if (Diskusi::terlaluCepat((int) $u['id'])) {
             header('Retry-After: 600');
             $this->galat(429, 'Kamu mengirim terlalu banyak pesan. Tunggu beberapa menit lalu coba lagi.');
         }
-        $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi);
-        $this->dibuat(['id' => $bid, 'topik_id' => (int) $t['id'], 'isi' => $isi, 'dibuat_pada' => sekarang()], '/api/v1/diskusi/' . $t['id']);
+        $bid = Diskusi::balas((int) $t['id'], (int) $u['id'], $isi, $balasKe);
+        $this->dibuat(['id' => $bid, 'topik_id' => (int) $t['id'], 'balas_ke' => $balasKe, 'isi' => $isi, 'dibuat_pada' => sekarang()], '/api/v1/diskusi/' . $t['id']);
     }
 
     /** POST /api/v1/diskusi/{id}/ikut — "Saya juga ingin tahu" (tekan lagi untuk berhenti mengikuti). */

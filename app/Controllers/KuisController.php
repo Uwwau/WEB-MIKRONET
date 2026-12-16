@@ -23,9 +23,10 @@ final class KuisController extends Kontroler
         return $p;
     }
 
+    /** Daftar kuis ada di bagian bawah beranda; alamat lama diarahkan ke sana. */
     public function daftar(array $p): void
     {
-        $this->tampil('kuis/daftar', ['ringkas' => Kuis::ringkasanSiswa(Auth::id()), 'modul' => Modul::semua()]);
+        Respon::alihkan('/siswa#kuis');
     }
 
     public function intro(array $p): void

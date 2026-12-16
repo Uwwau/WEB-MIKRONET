@@ -87,15 +87,15 @@ final class Modul
 
         $langkah = [
             ['kunci' => 'materi', 'judul' => 'Materi', 'ikon' => 'book',
-             'ket' => $p['total_halaman'] ? ((int) $p['total_halaman'] . ' halaman · ' . (int) $p['halaman_terakhir'] . ' sudah dibaca') : 'Slide ajar, baca sampai halaman terakhir',
+             'ket' => $p['total_halaman'] ? ((int) $p['total_halaman'] . ' halaman · ' . (int) $p['halaman_terakhir'] . ' sudah dibaca') : 'Baca sampai halaman terakhir',
              'status' => $materiSelesai ? 'selesai' : ($materiMulai ? 'berjalan' : 'belum'),
              'tombol' => $materiMulai && !$materiSelesai ? 'Lanjut baca' : ($materiSelesai ? 'Baca lagi' : 'Mulai baca'), 'href' => '/modul/' . $id . '/materi'],
             ['kunci' => 'simulasi', 'judul' => 'Simulasi interaktif', 'ikon' => 'game',
-             'ket' => self::KET_SIMULASI[(int) $modul['nomor']] ?? 'Permainan interaktif untuk mencoba konsep modul ini',
+             'ket' => self::KET_SIMULASI[(int) $modul['nomor']] ?? 'Permainan interaktif',
              'status' => $adaGame ? ($simSelesai ? 'selesai' : 'belum') : 'segera',
              'tombol' => $simSelesai ? 'Main lagi' : 'Main', 'href' => '/modul/' . $id . '/simulasi'],
             ['kunci' => 'praktikum', 'judul' => 'Praktikum', 'ikon' => 'wrench',
-             'ket' => $adaPraktikum ? (self::KET_PRAKTIKUM[(int) $modul['nomor']] ?? 'Panduan praktikum langkah demi langkah') : 'Panduan praktikum',
+             'ket' => $adaPraktikum ? (self::KET_PRAKTIKUM[(int) $modul['nomor']] ?? 'Praktik langkah demi langkah') : 'Panduan praktikum',
              'status' => !$adaPraktikum ? 'segera' : ((int) $p['praktikum_selesai'] ? 'selesai' : ((int) $p['praktikum_langkah'] > 0 ? 'berjalan' : 'belum')),
              'tombol' => (int) $p['praktikum_selesai'] ? 'Buka lagi' : ((int) $p['praktikum_langkah'] > 0 ? 'Lanjut praktik' : 'Mulai praktik'), 'href' => '/modul/' . $id . '/praktikum'],
             ['kunci' => 'lkpd', 'judul' => 'Pengumpulan', 'ikon' => 'upload',
@@ -104,11 +104,11 @@ final class Modul
              'tombol' => $lkpd && $lkpd['status'] === 'dikumpulkan' ? 'Lihat' : 'Kumpulkan', 'href' => '/modul/' . $id . '/lkpd'],
             ['kunci' => 'lembar', 'judul' => 'LKPD', 'ikon' => 'clip',
              'ket' => $adaLembar && !($lembar && $lembar['status'] === 'dikumpulkan') && !Lembar::terbukaUntuk($id, $siswaId)
-                ? 'Sedang ditutup gurumu. Tunggu sampai dibuka.' : 'Soal pilihan ganda dan uraian tentang materi hari ini',
+                ? 'Sedang ditutup gurumu' : 'Pilihan ganda dan uraian',
              'status' => !$adaLembar ? 'segera' : ($lembar && $lembar['status'] === 'dikumpulkan' ? 'selesai' : ($lembar ? 'berjalan' : 'belum')),
              'tombol' => $lembar && $lembar['status'] === 'dikumpulkan' ? 'Lihat hasil' : ($lembar ? 'Lanjut kerjakan' : 'Kerjakan'), 'href' => '/modul/' . $id . '/lembar'],
             ['kunci' => 'refleksi', 'judul' => 'Refleksi', 'ikon' => 'edit',
-             'ket' => 'Ceritakan apa yang sudah kamu pahami dan yang masih bingung',
+             'ket' => 'Yang sudah paham dan yang masih bingung',
              'status' => ($p['refleksi'] ?? null) !== null && $p['refleksi'] !== '' ? 'selesai' : 'belum',
              'tombol' => ($p['refleksi'] ?? null) ? 'Lihat' : 'Isi refleksi', 'href' => '/modul/' . $id . '/refleksi'],
         ];
@@ -205,16 +205,16 @@ final class Modul
 
     /** Keterangan langkah Praktikum dan Pengumpulan tiap modul (modul buatan guru memakai teks umum). */
     public const KET_PRAKTIKUM = [
-        1 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
-        2 => 'Panduan langkah demi langkah di Cisco Packet Tracer',
-        3 => 'Panduan langkah demi langkah konfigurasi MikroTik dengan Winbox',
-        4 => 'Panduan merakit wajanbolic dan menyambungkan dua laptop lewat hotspot',
-        5 => 'Panduan bridge VLAN filtering dan inter-VLAN routing di MikroTik',
-        6 => 'Panduan web proxy, simple queue dan PCQ, serta load balancing ECMP di MikroTik',
-        7 => 'Panduan routing statis, floating static, dan OSPF di tiga router MikroTik',
-        8 => 'Panduan internet gateway, NAT, dan port forwarding di MikroTik',
-        9 => 'Panduan perencanaan Gedung C, VLSM, dan validasi di Cisco Packet Tracer',
-        10 => 'Panduan audit rancangan, verifikasi saran AI, dan dokumentasi di Google Drive',
+        1 => 'Praktik di Cisco Packet Tracer',
+        2 => 'Praktik di Cisco Packet Tracer',
+        3 => 'Konfigurasi MikroTik dengan Winbox',
+        4 => 'Merakit wajanbolic dan menyambungkan dua laptop lewat hotspot',
+        5 => 'Bridge VLAN filtering dan inter-VLAN routing di MikroTik',
+        6 => 'Web proxy, simple queue dan PCQ, serta load balancing ECMP di MikroTik',
+        7 => 'Routing statis, floating static, dan OSPF di tiga router MikroTik',
+        8 => 'Internet gateway, NAT, dan port forwarding di MikroTik',
+        9 => 'Perencanaan Gedung C, VLSM, dan validasi di Cisco Packet Tracer',
+        10 => 'Audit rancangan, verifikasi saran AI, dan dokumentasi di Google Drive',
     ];
     public const KET_PENGUMPULAN = [
         1 => 'Unggah file .pkt dan screenshot hasil praktik',
